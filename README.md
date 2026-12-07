@@ -71,6 +71,10 @@ The many `*Data.lean`, `*Check.lean`, and `AD*.lean` files are Lean-kernel-check
 
 The server verification receipt is recorded in [docs/validation-2026-12-07.json](docs/validation-2026-12-07.json).
 
+## Related work
+
+An independent, contemporaneous AI-assisted preprint curated by `jiuxun9x` (*An exact characterization of the Bohr radius of the bidisc*, [release v1.0.0](https://github.com/jiuxun9x/exact-value-of-the-bohr-radius-of-the-bidisc/releases/tag/v1.0.0), December 3, 2026) announced the same variational characterization of $K_2$, accompanied by a 22-digit rational enclosure and a Python/Node.js/C++ computational certificate (without formal verification). While both arguments use a two-dimensional Agler compression and an exact matrix-Herglotz perturbation identity, the proof here uses a distinct degree-10 SDP phase-localization and mixed-frequency Fourier-symbol route, additionally establishes strict concavity and uniqueness of $\theta_*$, a 62-digit rational enclosure, positive-real and Schur equality classifications, and quantitative stability, and provides a complete kernel-checked Lean 4 formalization reduced strictly to `[propext, Classical.choice, Quot.sound]`.
+
 ## Publication metadata
 
 No open-source license has yet been specified. The rights holders should supply the license, authors, and citation information before formal publication. Third-party dependencies (`C59a`, `mathlib4`, and Kirschenman's degree-10 SDP input data) retain their own licenses.

@@ -69,6 +69,10 @@ python3 tools/verify_release.py --build --jobs 8 --output verification-receipt.j
 
 大量 `*Data.lean`、`*Check.lean` 与 `AD*.lean` 文件为 Lean 内核直接检验的有理/整数证书，属于证明源码；复现全部核验不依赖外部数值求解器。服务器验证回执记录在 [docs/validation-2026-12-07.json](docs/validation-2026-12-07.json)。
 
+## 相关工作
+
+同期独立公开的 AI 辅助预印本（由 `jiuxun9x` 维护，*An exact characterization of the Bohr radius of the bidisc*，[release v1.0.0](https://github.com/jiuxun9x/exact-value-of-the-bohr-radius-of-the-bidisc/releases/tag/v1.0.0)，2026 年 12 月 3 日）给出了相同的 $K_2$ 变分刻画、22 位有理包围及基于 Python/Node.js/C++ 的计算证书（未做形式化验证）。两项工作均基于二维 Agler 压缩与精确矩阵 Herglotz 扰动恒等式，但本工作采用不同的十次 SDP 相位定位与混合频率 Fourier 符号下界路线，进一步证明了 $\Phi$ 的严格凹性与极值角 $\theta_*$ 唯一性、62 位有理包围、正实部类与 Schur 类等号分类及定量稳定性，并完成了严格归约至三大公理 `[propext, Classical.choice, Quot.sound]` 的完整 Lean 4 内核形式化验证。
+
 ## 发布信息
 
 尚未指定开源许可证。正式发布前由权利人确定许可证、作者及引用信息。第三方依赖保留各自许可证。
