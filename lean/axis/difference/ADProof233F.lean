@@ -1,0 +1,8 @@
+import ADData233
+import ADDataRef
+import AxisRawData11
+set_option maxRecDepth 200000
+set_option maxHeartbeats 0
+namespace Bohr135.Axis.Raw.Difference.C233
+theorem finalBound : wt tab CRef.tab ≤ 44407991344314702329698290 := by decide +kernel
+end Bohr135.Axis.Raw.Difference.C233

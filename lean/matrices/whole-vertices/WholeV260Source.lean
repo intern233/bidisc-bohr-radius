@@ -1,0 +1,46 @@
+import WholeV260Final
+import PhaseFastGuard
+import SubmittedPhasePencil
+import Memo96N132MainBasis
+import Memo96N132Band4Basis
+import Memo96N132Sym4Basis
+import Memo96N132Skew4Basis
+import Memo96N132IdentityBasis
+import Memo96N132InitialBasis
+open scoped ComplexOrder MatrixOrder
+namespace BidiscBohr.Certificate.WholeV260
+open FrozenPhase KernelMatrix
+set_option maxRecDepth 200000
+set_option maxHeartbeats 0
+set_option exponentiation.threshold 4000000
+private def basisVal (t : Basis) (im : Bool) : Int :=
+  match t, im with
+  | .main, false => Memo96N132Main.full
+  | .band 4, false => Memo96N132Band4.full
+  | .sym 4, false => Memo96N132Sym4.full
+  | .skew 4, true => Memo96N132Skew4.full
+  | .identity, false => Memo96N132Identity.full
+  | .initial, false => Memo96N132Initial.full
+  | _, _ => 0
+private theorem hmask : (2 * ao.toNat - 1) * repunit2 w (dim recipe260) = rowMask := by decide +kernel
+private theorem finger_eq :
+    (wholeA : Int) - (ao.toNat : Int) * Int.ofNat (repunit2 w (dim recipe260)) *
+      Int.ofNat (repunit2 (w * (dim recipe260 + 1)) (dim recipe260)) =
+      evalCore recipe260.terms basisVal := by decide +kernel
+theorem submitted_posSemidef : (submittedPencil (originalRecipe ⟨260, by decide⟩)).PosSemidef := by
+  change (submittedPencil recipe260).PosSemidef
+  have hpd : (complexify (restrict (dim recipe260) (originalPhaseInteger recipe260))).PosDef := by
+    apply source_posDef_of_fast_guard recipe260 w (by decide)
+      wholeA ao.toNat b c maskB maskC basisVal (by decide) (by decide) (by decide +kernel)
+      (by rw [hmask]; exact bounds) _ finger_eq encoded_posDef
+    intro t ht
+    simp only [recipe260, List.mem_cons, List.not_mem_nil, or_false] at ht
+    rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
+    · exact Memo96N132Main.from_dyadic_inputs
+    · exact Memo96N132Band4.from_dyadic_inputs
+    · exact Memo96N132Sym4.from_dyadic_inputs
+    · exact Memo96N132Skew4.from_dyadic_inputs
+    · exact Memo96N132Identity.from_dyadic_inputs
+    · exact Memo96N132Initial.from_dyadic_inputs
+  exact submitted_complex_of_doubled recipe260 rfl hpd.posSemidef
+end BidiscBohr.Certificate.WholeV260

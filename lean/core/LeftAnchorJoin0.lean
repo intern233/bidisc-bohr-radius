@@ -1,0 +1,130 @@
+import AnchorAccess
+import LeftAnchorIndex
+
+set_option maxRecDepth 20000
+set_option maxHeartbeats 0
+
+namespace BidiscBohr.Anchor.Left
+
+theorem prefix0 : CheckedPrefix (rowOK par rows) (rowSum rows) 0 0 := prefix_zero _ _
+theorem get0 : getRow rows 0 = row0 := getRow_of_fn rowAt 0 161 (by decide)
+theorem prefix1 : CheckedPrefix (rowOK par rows) (rowSum rows) 1 0 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 0 0 0 prefix0
+    (checked_from_rows par rows 0 row0 row0 row0 get0 get0 get0 (by decide +kernel))
+    (sum_from_row rows 0 row0 0 get0 rfl localSum0)
+theorem get1 : getRow rows 1 = row1 := getRow_of_fn rowAt 1 161 (by decide)
+theorem prefix2 : CheckedPrefix (rowOK par rows) (rowSum rows) 2 60565055898197518964366838812634771145133455382344550645150153999999999999999998 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 1 0 60565055898197518964366838812634771145133455382344550645150153999999999999999998 prefix1
+    (checked_from_rows par rows 1 row1 row0 row0 get1 get0 get0 (by decide +kernel))
+    (sum_from_row rows 1 row1 60565055898197518964366838812634771145133455382344550645150153999999999999999998 get1 rfl localSum1)
+theorem get2 : getRow rows 2 = row2 := getRow_of_fn rowAt 2 161 (by decide)
+theorem prefix3 : CheckedPrefix (rowOK par rows) (rowSum rows) 3 86368962948031622418810600058394175949680520266249169387494653833484069974443179 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 2 60565055898197518964366838812634771145133455382344550645150153999999999999999998 25803907049834103454443761245759404804547064883904618742344499833484069974443181 prefix2
+    (checked_from_rows par rows 2 row2 row1 row0 get2 get1 get0 (directOK_of_stream par 2 row2 row1 row0 (by decide) rfl rfl rfl ((streamOK_kernel par 2 row2 row1 row0).trans localOK2)))
+    (sum_from_row rows 2 row2 25803907049834103454443761245759404804547064883904618742344499833484069974443181 get2 rfl localSum2)
+theorem get3 : getRow rows 3 = row3 := getRow_of_fn rowAt 3 161 (by decide)
+theorem prefix4 : CheckedPrefix (rowOK par rows) (rowSum rows) 4 95580342591811968234471259227380968700107303428492642252896540712049242144578723 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 3 86368962948031622418810600058394175949680520266249169387494653833484069974443179 9211379643780345815660659168986792750426783162243472865401886878565172170135544 prefix3
+    (checked_from_rows par rows 3 row3 row2 row1 get3 get2 get1 (directOK_of_stream par 3 row3 row2 row1 (by decide) rfl rfl rfl ((streamOK_kernel par 3 row3 row2 row1).trans localOK3)))
+    (sum_from_row rows 3 row3 9211379643780345815660659168986792750426783162243472865401886878565172170135544 get3 rfl localSum3)
+theorem get4 : getRow rows 4 = row4 := getRow_of_fn rowAt 4 161 (by decide)
+theorem prefix5 : CheckedPrefix (rowOK par rows) (rowSum rows) 5 98573808296582199872394625882540905364177587841796767529795137642900400622875826 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 4 95580342591811968234471259227380968700107303428492642252896540712049242144578723 2993465704770231637923366655159936664070284413304125276898596930851158478297103 prefix4
+    (checked_from_rows par rows 4 row4 row3 row2 get4 get3 get2 (directOK_of_stream par 4 row4 row3 row2 (by decide) rfl rfl rfl ((streamOK_kernel par 4 row4 row3 row2).trans localOK4)))
+    (sum_from_row rows 4 row4 2993465704770231637923366655159936664070284413304125276898596930851158478297103 get4 rfl localSum4)
+theorem get5 : getRow rows 5 = row5 := getRow_of_fn rowAt 5 161 (by decide)
+theorem prefix6 : CheckedPrefix (rowOK par rows) (rowSum rows) 6 99532935087371970244991334204868936893971677304167418271455332151171321023055390 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 5 98573808296582199872394625882540905364177587841796767529795137642900400622875826 959126790789770372596708322328031529794089462370650741660194508270920400179564 prefix5
+    (checked_from_rows par rows 5 row5 row4 row3 get5 get4 get3 (directOK_of_stream par 5 row5 row4 row3 (by decide) rfl rfl rfl ((streamOK_kernel par 5 row5 row4 row3).trans localOK5)))
+    (sum_from_row rows 5 row5 959126790789770372596708322328031529794089462370650741660194508270920400179564 get5 rfl localSum5)
+theorem get6 : getRow rows 6 = row6 := getRow_of_fn rowAt 6 161 (by decide)
+theorem prefix7 : CheckedPrefix (rowOK par rows) (rowSum rows) 7 99848066295832424335615578329179462955387504641597345220048734290345745360817155 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 6 99532935087371970244991334204868936893971677304167418271455332151171321023055390 315131208460454090624244124310526061415827337429926948593402139174424337761765 prefix6
+    (checked_from_rows par rows 6 row6 row5 row4 get6 get5 get4 (directOK_of_stream par 6 row6 row5 row4 (by decide) rfl rfl rfl ((streamOK_kernel par 6 row6 row5 row4).trans localOK6)))
+    (sum_from_row rows 6 row6 315131208460454090624244124310526061415827337429926948593402139174424337761765 get6 rfl localSum6)
+theorem get7 : getRow rows 7 = row7 := getRow_of_fn rowAt 7 161 (by decide)
+theorem prefix8 : CheckedPrefix (rowOK par rows) (rowSum rows) 8 99951576950902999945195609923347007194093248323428106629168574028078820122260545 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 7 99848066295832424335615578329179462955387504641597345220048734290345745360817155 103510655070575609580031594167544238705743681830761409119839737733074761443390 prefix7
+    (checked_from_rows par rows 7 row7 row6 row5 get7 get6 get5 (directOK_of_stream par 7 row7 row6 row5 (by decide) rfl rfl rfl ((streamOK_kernel par 7 row7 row6 row5).trans localOK7)))
+    (sum_from_row rows 7 row7 103510655070575609580031594167544238705743681830761409119839737733074761443390 get7 rfl localSum7)
+theorem get8 : getRow rows 8 = row8 := getRow_of_fn rowAt 8 161 (by decide)
+theorem prefix9 : CheckedPrefix (rowOK par rows) (rowSum rows) 9 99984772595468008342039736434411011165364249856516779242979981806792924656203513 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 8 99951576950902999945195609923347007194093248323428106629168574028078820122260545 33195644565008396844126511064003971271001533088672613811407778714104533942968 prefix8
+    (checked_from_rows par rows 8 row8 row7 row6 get8 get7 get6 (directOK_of_stream par 8 row8 row7 row6 (by decide) rfl rfl rfl ((streamOK_kernel par 8 row8 row7 row6).trans localOK8)))
+    (sum_from_row rows 8 row8 33195644565008396844126511064003971271001533088672613811407778714104533942968 get8 rfl localSum8)
+theorem get9 : getRow rows 9 = row9 := getRow_of_fn rowAt 9 161 (by decide)
+theorem prefix10 : CheckedPrefix (rowOK par rows) (rowSum rows) 10 99995206974321464012235594652853185522988114390720464394772857485461868771471573 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 9 99984772595468008342039736434411011165364249856516779242979981806792924656203513 10434378853455670195858218442174357623864534203685151792875678668944115268060 prefix9
+    (checked_from_rows par rows 9 row9 row8 row7 get9 get8 get7 (directOK_of_stream par 9 row9 row8 row7 (by decide) rfl rfl rfl ((streamOK_kernel par 9 row9 row8 row7).trans localOK9)))
+    (sum_from_row rows 9 row9 10434378853455670195858218442174357623864534203685151792875678668944115268060 get9 rfl localSum9)
+theorem get10 : getRow rows 10 = row10 := getRow_of_fn rowAt 10 161 (by decide)
+theorem prefix11 : CheckedPrefix (rowOK par rows) (rowSum rows) 11 99998487238659573555507491542286968862013939738633789353322220496426393143028889 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 10 99995206974321464012235594652853185522988114390720464394772857485461868771471573 3280264338109543271896889433783339025825347913324958549363010964524371557316 prefix10
+    (checked_from_rows par rows 10 row10 row9 row8 get10 get9 get8 (directOK_of_stream par 10 row10 row9 row8 (by decide) rfl rfl rfl ((streamOK_kernel par 10 row10 row9 row8).trans localOK10)))
+    (sum_from_row rows 10 row10 3280264338109543271896889433783339025825347913324958549363010964524371557316 get10 rfl localSum10)
+theorem get11 : getRow rows 11 = row11 := getRow_of_fn rowAt 11 161 (by decide)
+theorem prefix12 : CheckedPrefix (rowOK par rows) (rowSum rows) 12 99999524664237211824904433540831685893336813950962881048208211350985396224182289 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 11 99998487238659573555507491542286968862013939738633789353322220496426393143028889 1037425577638269396941998544717031322874212329091694885990854559003081153400 prefix11
+    (checked_from_rows par rows 11 row11 row10 row9 get11 get10 get9 (directOK_of_stream par 11 row11 row10 row9 (by decide) rfl rfl rfl ((streamOK_kernel par 11 row11 row10 row9).trans localOK11)))
+    (sum_from_row rows 11 row11 1037425577638269396941998544717031322874212329091694885990854559003081153400 get11 rfl localSum11)
+theorem get12 : getRow rows 12 = row12 := getRow_of_fn rowAt 12 161 (by decide)
+theorem prefix13 : CheckedPrefix (rowOK par rows) (rowSum rows) 13 99999851536839360226113445779528751728358662045265819226759674710574501161450298 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 12 99999524664237211824904433540831685893336813950962881048208211350985396224182289 326872602148401209012238697065835021848094302938178551463359589104937268009 prefix12
+    (checked_from_rows par rows 12 row12 row11 row10 get12 get11 get10 (directOK_of_stream par 12 row12 row11 row10 (by decide) rfl rfl rfl ((streamOK_kernel par 12 row12 row11 row10).trans localOK12)))
+    (sum_from_row rows 12 row12 326872602148401209012238697065835021848094302938178551463359589104937268009 get12 rfl localSum12)
+theorem get13 : getRow rows 13 = row13 := getRow_of_fn rowAt 13 161 (by decide)
+theorem prefix14 : CheckedPrefix (rowOK par rows) (rowSum rows) 14 99999953664000308139232042700871962836407742191595398656064461320135841787647118 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 13 99999851536839360226113445779528751728358662045265819226759674710574501161450298 102127160947913118596921343211108049080146329579429304786609561340626196820 prefix13
+    (checked_from_rows par rows 13 row13 row12 row11 get13 get12 get11 (directOK_of_stream par 13 row13 row12 row11 (by decide) rfl rfl rfl ((streamOK_kernel par 13 row13 row12 row11).trans localOK13)))
+    (sum_from_row rows 13 row13 102127160947913118596921343211108049080146329579429304786609561340626196820 get13 rfl localSum13)
+theorem get14 : getRow rows 14 = row14 := getRow_of_fn rowAt 14 161 (by decide)
+theorem prefix15 : CheckedPrefix (rowOK par rows) (rowSum rows) 15 99999985503453944050963631069011546757848093586844545916065448772786389997712520 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 14 99999953664000308139232042700871962836407742191595398656064461320135841787647118 31839453635911731588368139583921440351395249147260000987452650548210065402 prefix14
+    (checked_from_rows par rows 14 row14 row13 row12 get14 get13 get12 (directOK_of_stream par 14 row14 row13 row12 (by decide) rfl rfl rfl ((streamOK_kernel par 14 row14 row13 row12).trans localOK14)))
+    (sum_from_row rows 14 row14 31839453635911731588368139583921440351395249147260000987452650548210065402 get14 rfl localSum14)
+theorem get15 : getRow rows 15 = row15 := getRow_of_fn rowAt 15 161 (by decide)
+theorem prefix16 : CheckedPrefix (rowOK par rows) (rowSum rows) 16 99999995473292985037096211193745155460620525960273202838546553798102460227648102 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 15 99999985503453944050963631069011546757848093586844545916065448772786389997712520 9969839040986132580124733608702772432373428656922481105025316070229935582 prefix15
+    (checked_from_rows par rows 15 row15 row14 row13 get15 get14 get13 (directOK_of_stream par 15 row15 row14 row13 (by decide) rfl rfl rfl ((streamOK_kernel par 15 row15 row14 row13).trans localOK15)))
+    (sum_from_row rows 15 row15 9969839040986132580124733608702772432373428656922481105025316070229935582 get15 rfl localSum15)
+theorem get16 : getRow rows 16 = row16 := getRow_of_fn rowAt 16 161 (by decide)
+theorem prefix17 : CheckedPrefix (rowOK par rows) (rowSum rows) 17 99999998595749468918413951999805658141065038442319086494776281655004224215426095 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 16 99999995473292985037096211193745155460620525960273202838546553798102460227648102 3122456483881317740806060502680444512482045883656229727856901763987777993 prefix16
+    (checked_from_rows par rows 16 row16 row15 row14 get16 get15 get14 (directOK_of_stream par 16 row16 row15 row14 (by decide) rfl rfl rfl ((streamOK_kernel par 16 row16 row15 row14).trans localOK16)))
+    (sum_from_row rows 16 row16 3122456483881317740806060502680444512482045883656229727856901763987777993 get16 rfl localSum16)
+theorem get17 : getRow rows 17 = row17 := getRow_of_fn rowAt 17 161 (by decide)
+theorem prefix18 : CheckedPrefix (rowOK par rows) (rowSum rows) 18 99999999566473802830864906292348328652208304419486959350328453527322092086147365 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 17 99999998595749468918413951999805658141065038442319086494776281655004224215426095 970724333912450954292542670511143265977167872855552171872317867870721270 prefix17
+    (checked_from_rows par rows 17 row17 row16 row15 get17 get16 get15 (directOK_of_stream par 17 row17 row16 row15 (by decide) rfl rfl rfl ((streamOK_kernel par 17 row17 row16 row15).trans localOK17)))
+    (sum_from_row rows 17 row17 970724333912450954292542670511143265977167872855552171872317867870721270 get17 rfl localSum17)
+theorem get18 : getRow rows 18 = row18 := getRow_of_fn rowAt 18 161 (by decide)
+theorem prefix19 : CheckedPrefix (rowOK par rows) (rowSum rows) 19 99999999865973675101200043680555629102820631313804521208525592519207484371514630 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 18 99999999566473802830864906292348328652208304419486959350328453527322092086147365 299499872270335137388207300450612326894317561858197138991885392285367265 prefix18
+    (checked_from_rows par rows 18 row18 row17 row16 get18 get17 get16 (directOK_of_stream par 18 row18 row17 row16 (by decide) rfl rfl rfl ((streamOK_kernel par 18 row18 row17 row16).trans localOK18)))
+    (sum_from_row rows 18 row18 299499872270335137388207300450612326894317561858197138991885392285367265 get18 rfl localSum18)
+theorem get19 : getRow rows 19 = row19 := getRow_of_fn rowAt 19 161 (by decide)
+theorem prefix20 : CheckedPrefix (rowOK par rows) (rowSum rows) 20 99999999958402932309914644932563838555198559363874440301371029275723467499263658 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 19 99999999865973675101200043680555629102820631313804521208525592519207484371514630 92429257208714601252008209452377928050069919092845436756515983127749028 prefix19
+    (checked_from_rows par rows 19 row19 row18 row17 get19 get18 get17 (directOK_of_stream par 19 row19 row18 row17 (by decide) rfl rfl rfl ((streamOK_kernel par 19 row19 row18 row17).trans localOK19)))
+    (sum_from_row rows 19 row19 92429257208714601252008209452377928050069919092845436756515983127749028 get19 rfl localSum19)
+theorem get20 : getRow rows 20 = row20 := getRow_of_fn rowAt 20 161 (by decide)
+theorem prefix21 : CheckedPrefix (rowOK par rows) (rowSum rows) 21 99999999987088629845465927948998013670341430946325413338273950807421433308274961 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 20 99999999958402932309914644932563838555198559363874440301371029275723467499263658 28685697535551283016434175115142871582450973036902921531697965809011303 prefix20
+    (checked_from_rows par rows 20 row20 row19 row18 get20 get19 get18 (directOK_of_stream par 20 row20 row19 row18 (by decide) rfl rfl rfl ((streamOK_kernel par 20 row20 row19 row18).trans localOK20)))
+    (sum_from_row rows 20 row20 28685697535551283016434175115142871582450973036902921531697965809011303 get20 rfl localSum20)
+theorem get21 : getRow rows 21 = row21 := getRow_of_fn rowAt 21 161 (by decide)
+theorem prefix22 : CheckedPrefix (rowOK par rows) (rowSum rows) 22 99999999996006506563160329374675670709637388245904813697584148434592319811853349 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 21 99999999987088629845465927948998013670341430946325413338273950807421433308274961 8917876717694401425677657039295957299579400359310197627170886503578388 prefix21
+    (checked_from_rows par rows 21 row21 row20 row19 get21 get20 get19 (directOK_of_stream par 21 row21 row20 row19 (by decide) rfl rfl rfl ((streamOK_kernel par 21 row21 row20 row19).trans localOK21)))
+    (sum_from_row rows 21 row21 8917876717694401425677657039295957299579400359310197627170886503578388 get21 rfl localSum21)
+theorem get22 : getRow rows 22 = row22 := getRow_of_fn rowAt 22 161 (by decide)
+theorem prefix23 : CheckedPrefix (rowOK par rows) (rowSum rows) 23 99999999998767893038623113581653703238911349322257600858643995222491768442345846 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 22 99999999996006506563160329374675670709637388245904813697584148434592319811853349 2761386475462784206978032529273961076352787161059846787899448630492497 prefix22
+    (checked_from_rows par rows 22 row22 row21 row20 get22 get21 get20 (directOK_of_stream par 22 row22 row21 row20 (by decide) rfl rfl rfl ((streamOK_kernel par 22 row22 row21 row20).trans localOK22)))
+    (sum_from_row rows 22 row22 2761386475462784206978032529273961076352787161059846787899448630492497 get22 rfl localSum22)
+theorem get23 : getRow rows 23 = row23 := getRow_of_fn rowAt 23 161 (by decide)
+theorem prefix24 : CheckedPrefix (rowOK par rows) (rowSum rows) 24 99999999999619920245475710284703967798017998431978616292951341713972359127488018 :=
+  prefix_succ (rowOK par rows) (rowSum rows) 23 99999999998767893038623113581653703238911349322257600858643995222491768442345846 852027206852596703050264559106649109721015434307346491480590685142172 prefix23
+    (checked_from_rows par rows 23 row23 row22 row21 get23 get22 get21 (directOK_of_stream par 23 row23 row22 row21 (by decide) rfl rfl rfl ((streamOK_kernel par 23 row23 row22 row21).trans localOK23)))
+    (sum_from_row rows 23 row23 852027206852596703050264559106649109721015434307346491480590685142172 get23 rfl localSum23)
+end BidiscBohr.Anchor.Left

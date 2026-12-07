@@ -1,0 +1,9 @@
+import Memo80N132Sym1Checked
+import PhaseMemoSound
+namespace BidiscBohr.Certificate.FrozenPhase.Memo80N132Sym1
+set_option maxRecDepth 200000
+set_option maxHeartbeats 0
+set_option exponentiation.threshold 4000000
+theorem from_dyadic_inputs : full=basisGrid 132 0 true false (.sym 1) ((2:Int)^10640) ((2:Int)^80) :=
+  doubled_basis_memo 0 66 rfl 80 (.sym 1) false rows native full rows_checked folded block_value
+end BidiscBohr.Certificate.FrozenPhase.Memo80N132Sym1

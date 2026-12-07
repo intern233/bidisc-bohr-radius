@@ -1,0 +1,1093 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1,OT1]{fontenc}
+\usepackage[a4paper,top=3cm,bottom=3cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{amssymb,mathtools,bm,graphicx,microtype,booktabs}
+\usepackage[shortlabels]{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz,tikz-cd}
+\usepackage[colorlinks=true,citecolor=red,linkcolor=blue,urlcolor=blue]{hyperref}
+\hyphenpenalty=5000
+\tolerance=1000
+\numberwithin{equation}{section}
+\setcounter{tocdepth}{1}
+
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{conj}[thm]{Conjecture}
+\newtheorem{claim}[thm]{Claim}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{deflem}[thm]{Definition-Lemma}
+\newtheorem{rem}[thm]{Remark}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{nota}[thm]{Notation}
+\newtheorem{setup}[thm]{Set-up}
+\newtheorem{defthm}[thm]{Definition-Theorem}
+\newtheorem{defprop}[thm]{Definition-Proposition}
+
+% ---- macros ----
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\DD}{\mathbb{D}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\TT}{\mathbb{T}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Herm}{\operatorname{Herm}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+
+\title[The exact Bohr radius of the bidisc]{The exact Bohr radius of the bidisc}
+\subjclass[2020]{32A05, 32A10, 47A13, 47A57, 68V20}
+\keywords{Bohr radius, bidisc, Schur--Agler class, Herglotz representation, Jacobi polynomials, semidefinite programming, formal verification}
+\date{\today}
+
+\begin{document}
+
+\begin{abstract}
+We determine the exact Bohr radius $K_2$ of the open unit bidisc $\DD^2$. Specifically, let $c=\cos\theta$, $s=\sin\theta$, and define the one-parameter rational family
+\[
+h_\theta(z,w)=\frac{(c+is)(z+w)/2-zw}{1-c(z+w)+zw},\qquad
+\Phi(r,\theta)=2\sum_{j+k>0}\abs{[z^j w^k]h_\theta}\,r^{j+k}.
+\]
+We prove that $K_2$ is the unique solution in $(0,1)$ of $\max_{0\le\theta\le\pi/2}\Phi(r,\theta)=1$, that the maximizing angle $\theta_*\in[0,\pi/2]$ at $r=K_2$ is unique ($\theta_*\approx 0.683834403630715095388003674437$), and that
+\[
+\frac{A}{10^{62}}<K_2<\frac{A+2}{10^{62}},
+\]
+where $A=30282527949098759482183419406317385572566727691172275322575077$. Every bidisc Schur function, including those requiring arbitrary-dimensional Hilbert-space Agler realizations, is controlled by this one-parameter family. We further classify all extremal functions at $r=K_2$ in both the normalized positive-real and Schur classes, prove explicit quantitative stability bounds for near-extremal functions, and construct concrete rational Schur-class counterexamples over $\QQ(i)$ at both $r=303/1000$ and the sharp upper endpoint $(A+2)/10^{62}$. All theorems and finite numerical certificates are formally verified in Lean~4 using only the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+\end{abstract}
+
+\maketitle
+\markboth{THE EXACT BOHR RADIUS OF THE BIDISC}{THE EXACT BOHR RADIUS OF THE BIDISC}
+\tableofcontents
+
+\section{Introduction}\label{sec:introduction}
+
+In 1914, Harald Bohr \cite{Boh14} proved that if $f(z)=\sum_{k=0}^\infty a_k z^k$ is holomorphic on the open unit disc $\DD=\{z\in\CC:\abs{z}<1\}$ with $\abs{f(z)}\le 1$, then $\sum_{k=0}^\infty\abs{a_k}r^k\le 1$ whenever $0\le r\le 1/3$, and the constant $K_1=1/3$ is sharp. For $n\ge 2$, Boas and Khavinson \cite{BK97} initiated the systematic study of the $n$-dimensional Bohr radius $K_n$, defined as the largest $r\in(0,1)$ such that every holomorphic function $f(z)=\sum_{\alpha\in\NN^n} a_\alpha z^\alpha$ on the unit polydisc $\DD^n$ satisfying $\abs{f}\le 1$ obeys $\sum_{\alpha\in\NN^n}\abs{a_\alpha}r^{\abs{\alpha}}\le 1$. While the exact asymptotic order of $K_n$ as $n\to\infty$ is well understood, the exact value of $K_n$ remained open even in dimension $n=2$.
+
+For the bidisc $\DD^2$, Knese \cite{Kne11} connected the Bohr radius problem to two-variable Schur--Agler realization theory and established the lower bound $K_2>0.3006$. Abi-Farah \cite{AF25} introduced the one-parameter rational family $h_\theta$ below, identified the numerical candidate value of $K_2$, and developed finite-matrix lower bounds. As recorded in the November~2026 update of the Optimization Constants in Mathematics project \cite{OCM26}, Kirschenman \cite{Kir26} produced a certified degree-$10$ semidefinite programming lower bound $K_2\ge 4192/13843\approx 0.30282453$, while Jacob \cite{C59a} formalized a strict $21$-digit upper bound $K_2<0.302825279490987594822$ in Lean~4.
+
+The goal of this paper is to resolve the bidisc Bohr radius problem completely: we prove that every holomorphic function $f:\DD^2\to\overline{\DD}$---including functions requiring infinite-dimensional Hilbert-space Agler realizations---is dominated at the Bohr radius by the one-parameter family $h_\theta$, thereby characterizing $K_2$ uniquely, enclosing it to $62$ decimal places, classifying all extremizers, and establishing quantitative stability. Our argument takes Kirschenman's publicly available degree-$10$ integer matrix certificate \cite{Kir26} (pinned at commit \texttt{c1ead4c}) as a verifiable finite input, while all subsequent analytic reductions, phase localizations, matrix-measure estimates, and high-precision bounds are proved unconditionally here.
+
+\subsection*{Main results}
+
+Let $\DD^2=\{(z,w)\in\CC^2:\abs{z}<1,\,\abs{w}<1\}$ denote the open unit bidisc. A function $f:\DD^2\to\CC$ belongs to the \emph{Schur class} if it is holomorphic on $\DD^2$ and satisfies $\abs{f(z,w)}\le 1$ on $\DD^2$. Writing its Taylor expansion at the origin as $f(z,w)=\sum_{j,k\ge 0} a_{jk} z^j w^k$, the \emph{bidisc Bohr radius} is
+\[
+K_2:=\sup\Bigl\{r\in(0,1):\sum_{j,k\ge 0}\abs{a_{jk}}r^{j+k}\le 1\text{ for every Schur function }f\text{ on }\DD^2\Bigr\}.
+\]
+
+\begin{defn}\label{defn:model-family}
+For $\theta\in[0,\pi/2]$, set $c=\cos\theta$ and $s=\sin\theta$, and define the rational function
+\begin{equation}\label{eq:h-theta}
+h_\theta(z,w):=\frac{(c+is)(z+w)/2-zw}{1-c(z+w)+zw}\qquad\bigl((z,w)\in\DD^2\bigr)
+\end{equation}
+together with the majorant functional
+\begin{equation}\label{eq:phi}
+\Phi(r,\theta):=2\sum_{j+k>0}\abs{[z^j w^k]h_\theta}\,r^{j+k}\qquad\bigl(0\le r<1,\,\theta\in[0,\pi/2]\bigr),
+\end{equation}
+where $[z^j w^k]h_\theta$ denotes the Taylor coefficient of $z^j w^k$ in $h_\theta$ at $(0,0)$.
+\end{defn}
+
+\begin{thm}\label{thm:main}
+The bidisc Bohr radius $K_2$ is the unique solution in $0<r<1$ of the equation
+\begin{equation}\label{eq:main-variational}
+\max_{0\le\theta\le\pi/2}\Phi(r,\theta)=1.
+\end{equation}
+At $r=K_2$, the maximizer $\theta_*\in[0,\pi/2]$ of $\theta\mapsto\Phi(K_2,\theta)$ is unique and satisfies
+\[
+\theta_*\approx 0.683834403630715095388003674437.
+\]
+Moreover, letting
+\begin{equation}\label{eq:integer-A}
+A:=30282527949098759482183419406317385572566727691172275322575077,
+\end{equation}
+we have the rational enclosure
+\begin{equation}\label{eq:62-digit}
+\frac{A}{10^{62}}<K_2<\frac{A+2}{10^{62}}.
+\end{equation}
+In particular,
+\[
+K_2=0.30282527949098759482183419406317385572566727691172\ldots
+\]
+\end{thm}
+
+We also obtain a complete classification of equality cases and quantitative stability near the extremal orbit. Recall that for a holomorphic function $H:\DD^2\to\CC$ with $H(0,0)=1$ and $\re H\ge 0$ on $\DD^2$, we write
+\[
+M_r(H):=\sum_{j+k>0}\abs{[z^j w^k]H}\,r^{j+k}.
+\]
+
+\begin{thm}\label{thm:equality-stability}
+Let $\rho=K_2$ and let $\theta_*\in[0,\pi/2]$ be the unique maximizing angle of Theorem~\ref{thm:main}.
+\begin{enumerate}
+\item\label{item:pos-eq} For any holomorphic function $H:\DD^2\to\CC$ with $H(0,0)=1$ and $\re H\ge 0$ on $\DD^2$, equality $M_\rho(H)=1$ holds if and only if, after independent rotations of the two variables $(z,w)\mapsto(e^{i\phi_1}z,e^{i\phi_2}w)$ and optional complex conjugation of all Taylor coefficients,
+\[
+H(z,w)=1+2h_{\theta_*}(z,w).
+\]
+\item\label{item:schur-eq} For any Schur function $f(z,w)=\sum_{j,k\ge 0} a_{jk}z^j w^k$ on $\DD^2$, equality $\sum_{j,k\ge 0}\abs{a_{jk}}\rho^{j+k}=1$ holds if and only if $f$ is a unimodular constant ($\abs{a_{00}}=1$, $a_{jk}=0$ for $j+k>0$).
+\item\label{item:stability} Let $0<\varepsilon\le 10^{-9}$, and suppose $H(0,0)=1$, $\re H\ge 0$, and $M_\rho(H)\ge 1-\varepsilon$. Then in the normalized two-dimensional polar decomposition of Section~\ref{sec:agler}, the trace loss $t=\tr(I-\abs{T})$, polar angle $\theta\in[0,\pi/2]$, polar model $H_U=1+2h_U$, and Bloch coordinates $(u,q)$ satisfy
+\[
+\theta\in[0.625,0.75],\qquad t\le 10000\,\varepsilon,\qquad 1-M_\rho(H_U)\le 43001\,\varepsilon,
+\]
+and
+\[
+\abs{\theta-\theta_*}<480\sqrt{\varepsilon},\qquad \sqrt{u^2+q^2}<1500\sqrt{\varepsilon}.
+\]
+\end{enumerate}
+\end{thm}
+
+Finally, whenever $r>K_2$, a concrete rational Schur function of bidegree $(1,1)$ already violates the Bohr inequality.
+
+\begin{prop}\label{prop:explicit-witnesses}
+For $t\in\QQ\cap(0,1)$, set $c=(1-t^2)/(1+t^2)$, $s=2t/(1+t^2)$, $D(z,w)=1-c(z+w)+zw$, $P(z,w)=1+is(z+w)-zw$, and for $S>1$ define
+\[
+f_{S,t}(z,w):=\frac{S D(z,w)-P(z,w)}{S D(z,w)+P(z,w)}.
+\]
+Then $f_{S,t}$ belongs to the Schur class on $\DD^2$ with all Taylor coefficients in $\QQ(i)$, and:
+\begin{enumerate}
+\item For $t=1/3$ ($c=4/5$, $s=3/5$), $S=4096$, and $r=303/1000$, the degree-$24$ truncation already satisfies
+\[
+\sum_{j+k\le 24}\abs{[z^j w^k]f_{4096,1/3}}\,r^{j+k}>1+6\times 10^{-8}.
+\]
+\item At the sharp upper endpoint $r_+=(A+2)/10^{62}$, taking the explicit rational half-angle $t_0=0.35589544544644026977\ldots$ of Section~\ref{sec:witnesses} and $S=10^{64}$, the degree-$150$ truncation of $f_{S,t_0}$ strictly exceeds $1$.
+\end{enumerate}
+\end{prop}
+
+\subsection*{Formal verification}
+
+The entire proof---analytic theory, finite integer/rational matrix certificates, angular interval covers, high-precision endpoint bounds, equality characterization, quantitative stability, and explicit Schur counterexamples---has been formalized in Lean~4 \cite{BBR26} (branch \path{main}, Lean~\texttt{4.33.1}) on top of Mathlib \cite{TMC20} (\texttt{v4.33.1}, commit \texttt{0df444a3}) and the pinned public \texttt{C59a} library \cite{C59a} (commit \texttt{cc352bb1}), using the exact Schur-class and Bohr-radius definitions of \cite{C59a}.
+
+Across the complete verified closure of $9{,}421$ Lean modules ($1{,}176.34\,\mathrm{MB}$ of Lean source code), every module compiles cleanly with zero missing artifacts, a full comment- and string-stripped lexical scan reports zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{unsafe}, \texttt{opaque}, \texttt{partial}, \texttt{native\_decide}, \texttt{implemented\_by}, or \texttt{extern}, and the strict acceptance gate \path{tools/FinalAudit.lean} (compiled under \texttt{-DwarningAsError=true}) verifies that all eight top-level theorems depend strictly on Lean's three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}:
+\begin{itemize}\sloppy
+\item Theorem~\ref{thm:main} is proved unconditionally as \path{Bohr135.Final.bohr135_main_statement} of type \path{BidiscBohr.Original.MainStatement}.
+\item Corollary~\ref{cor:degree10-lower} ($4192/13843\le K_2$) is proved as \path{Bohr135.Final.bohr135_degree10_lower_bound}.
+\item Theorem~\ref{thm:equality-stability}\ref{item:pos-eq}, \ref{item:schur-eq}, and \ref{item:stability} are proved as \path{Bohr135.Final.bohr135_page12_positive_equality}, \path{BidiscBohr.Strict.original_equality_iff}, and \path{Bohr135.Final.bohr135_page12_stability}.
+\item Proposition~\ref{prop:explicit-witnesses} is proved as \path{BidiscBohr.SmallWitness.explicit_witness_303}, \path{BidiscBohr.Anchor.Center.explicit_upper_150}, and \path{BidiscBohr.Witness.sharp_explicit_schur}.
+\end{itemize}
+All finite matrix inequalities, torus grid bounds, angular interval partitions, and $160$-degree endpoint evaluations are checked directly inside the Lean kernel without invoking external numerical solvers. End-to-end verification is reproducible via \path{tools/verify_release.py} and recorded in \path{docs/validation-2026-12-07.json}. Appendix~\ref{app:lean} provides a complete section-by-section correspondence table between this manuscript and the Lean declarations.
+
+\subsection*{Outline of the proof}
+
+The proof proceeds through four main stages:
+\begin{enumerate}
+\item \emph{Reduction and two-dimensional polar model.} Via the Cayley transform, the bidisc Bohr inequality is equivalent to $M_r(H)\le 1$ for all normalized positive-real functions $H$ (Section~\ref{sec:reduction}). Applying Agler's bidisc decomposition yields a unitary realization $\cU$ on a Hilbert space $\mathcal{H}=\mathcal{H}_1\oplus\mathcal{H}_2$ with unit state $v$. Compressing $\cU$ to the two-dimensional active subspace $V=\Span\{P_1 v,P_2 v\}$ gives a contraction $T$ with trace loss $t=\tr(I-\abs{T})$ and a Schur-complement transfer function $W$. Replacing $W$ by the unitary factor $U$ in the left polar decomposition $T=PU$ produces a two-dimensional polar model $h_U$ parameterized by an angle $\theta\in[0,\pi/2]$ and Bloch coordinates $(u,q)$ in the closed unit disc (Section~\ref{sec:agler}). Using Jacobi-polynomial root simplicity, we prove that every symmetric coefficient pair of $h_U$ is dominated in modulus by the centered model $h_\theta$ ($u=q=0$) (Section~\ref{sec:domination}).
+\item \emph{Localization to a tiny neighborhood of two-dimensional models.} Suppose $M_{R_0}(H)\ge 1$ at $R_0=0.30282528$. Pairing the Gram matrices of the Agler vectors with Kirschenman's degree-$10$ SDP certificate at $r_0=4192/13843$ gives an exact non-negative residual $\delta<4.04\times 10^{-6}$ (Section~\ref{sec:degree10}). Decoupling phases via Schur complements and covering the low-degree coefficient phases by tangent triangles ($504$ exact positive-definiteness checks) forces the state mass $p=\norm{P_1 v}^2\in(0.414,0.586)$ and gives a linear leakage bound $t\le C_0\delta$. Comparing $H$ with $H_U$ via operator telescoping and a $20{,}000$-interval evaluation of the $1$-parameter family bootstraps this to $t<4.5181\times 10^{-5}<1/20000$ (Section~\ref{sec:localization}).
+\item \emph{Matrix-measure defect lower bound and terminal comparison.} Expressing the full higher-dimensional defect through the exact resolvent identity $h_U-h=2AFB$, where $F$ is a $2\times 2$ matrix Herglotz function with $2\tr F(0)=t$, represents linear functionals of $h_U-h$ as integrals against a positive-semidefinite matrix measure on $\TT^2$ whose mixed-sign Fourier moments vanish. Adding a carefully chosen mixed-frequency Hermitian trigonometric polynomial yields a uniform spectral lower bound $>0.0523\,t$ verified on a $128\times 128$ torus grid (Section~\ref{sec:defect}). Combining this linear support bound with second-order modulus estimates and a finite one-dimensional angular cover proves $\cM_r(h)\le\max_\theta\cM_r(h_\theta)$ for all $t\le 1/20000$ (Section~\ref{sec:terminal}).
+\item \emph{Strict concavity, $62$-digit enclosure, equality, and stability.} A first-order ODE for the Taylor coefficients of $1+2h_\theta$ gives rigorous uniform derivative bounds, establishing $\Phi<0.9998$ outside $[0.625,0.75]$ and $\Phi_{\theta\theta}<-0.38$ throughout $[0.625,0.75]$. Evaluating $160$ degrees at a single reference angle $\theta_0$ encloses the unique root $K_2$ between $A/10^{62}$ and $(A+2)/10^{62}$ (Section~\ref{sec:enclosure}). Preserving the strict margin $\ge t/20000$ yields both equality characterizations and the explicit quantitative stability estimates (Section~\ref{sec:equality}), while explicit rational Cayley witnesses verify Proposition~\ref{prop:explicit-witnesses} (Section~\ref{sec:witnesses}).
+\end{enumerate}
+
+\subsection*{Structure of the paper}
+
+Section~\ref{sec:reduction} establishes the positive-real equivalence and homogeneous coefficient estimates. Section~\ref{sec:agler} constructs the Agler unitary realization, Schur complement $W$, and explicit two-dimensional polar parameterization $h_U$. Section~\ref{sec:domination} proves the Jacobi-polynomial pairwise domination theorem. Section~\ref{sec:degree10} introduces the degree-$10$ SDP certificate and derives the residual budget $\delta$ and the lower bound $4192/13843\le K_2$. Section~\ref{sec:localization} carries out phase localization, mass control, transverse leakage estimation, and the bootstrap to $t<1/20000$. Section~\ref{sec:defect} proves the defect identity $h_U-h=2AFB$, the matrix-measure pairing, and the $128\times 128$ mixed-frequency symbol lower bound. Section~\ref{sec:terminal} completes the terminal comparison for $t\le 1/20000$. Section~\ref{sec:enclosure} proves the coefficient ODE, strict concavity, and Theorem~\ref{thm:main}. Section~\ref{sec:equality} proves Theorem~\ref{thm:equality-stability}, and Section~\ref{sec:witnesses} proves Proposition~\ref{prop:explicit-witnesses}. Appendix~\ref{app:lean} indexes the Lean~4 formalization.
+
+\section{Reduction to positive-real functions and homogeneous bounds}\label{sec:reduction}
+
+We first reformulate the bidisc Bohr inequality in terms of normalized holomorphic functions with non-negative real part (the bidisc Carath\'eodory--Herglotz class).
+
+\begin{defn}\label{defn:normalized-posreal}
+A holomorphic function $H:\DD^2\to\CC$ is called \emph{normalized positive-real} if $H(0,0)=1$ and $\re H(z,w)\ge 0$ for all $(z,w)\in\DD^2$. Writing $H(z,w)=1+\sum_{j+k>0}H_{jk}z^j w^k$, we define for $0\le r<1$:
+\[
+M_r(H):=\sum_{j+k>0}\abs{H_{jk}}r^{j+k},\qquad h:=\frac{H-1}{2},\qquad \cM_r(h):=\frac{M_r(H)}{2}=\sum_{j+k>0}\abs{[z^j w^k]h}\,r^{j+k}.
+\]
+\end{defn}
+
+\begin{prop}\label{prop:herglotz-reduction}
+For any $r\in(0,1)$, the bidisc Bohr inequality $\sum_{j,k\ge 0}\abs{a_{jk}}r^{j+k}\le 1$ holds for every Schur function $f$ on $\DD^2$ if and only if $M_r(H)\le 1$ holds for every normalized positive-real function $H$ on $\DD^2$.
+\end{prop}
+
+\begin{proof}
+Suppose first that $M_r(H)\le 1$ for every normalized positive-real $H$, and let $f(z,w)=\sum_{j,k\ge 0}a_{jk}z^j w^k$ be a Schur function on $\DD^2$. Multiplying $f$ by a unimodular constant does not change the Bohr sum, so we may assume $a:=f(0,0)\in[0,1]$. If $a=1$, then by the maximum modulus principle $f\equiv 1$, and the Bohr sum is $1$. If $0\le a<1$, set
+\[
+H(z,w):=\frac{1-f(z,w)}{1-a}.
+\]
+Then $H$ is holomorphic on $\DD^2$, $H(0,0)=1$, and $\re H=(1-\re f)/(1-a)\ge 0$ since $\abs{f}\le 1$. Comparing Taylor coefficients gives $a_{jk}=-(1-a)H_{jk}$ for all $j+k>0$, and therefore
+\[
+\sum_{j,k\ge 0}\abs{a_{jk}}r^{j+k}=a+(1-a)M_r(H)\le a+(1-a)\cdot 1=1.
+\]
+
+Conversely, suppose there exists a normalized positive-real function $H$ with $M_r(H)>1$. Choose a finite partial sum index $N$ such that $\sum_{0<j+k\le N}\abs{H_{jk}}r^{j+k}>1$. For any real $S>1$, define the scaled Cayley transform
+\[
+f_S(z,w):=\frac{S-H(z,w)}{S+H(z,w)}.
+\]
+Since $\re H\ge 0$ and $S>0$, we have $\abs{S-H}^2\le\abs{S+H}^2$ on $\DD^2$, so $f_S$ lies in the Schur class with $a_S:=f_S(0,0)=(S-1)/(S+1)\in(0,1)$. Moreover,
+\[
+\frac{1-f_S(z,w)}{1-a_S}=\frac{(S+1)H(z,w)}{S+H(z,w)}\longrightarrow H(z,w)\qquad(S\to\infty)
+\]
+uniformly on compact subsets of $\DD^2$. Hence the finitely many Taylor coefficients of $(1-f_S)/(1-a_S)$ of total degree at most $N$ converge to those of $H$ as $S\to\infty$. Choosing $S$ sufficiently large yields $M_r\bigl((1-f_S)/(1-a_S)\bigr)>1$, so
+\[
+\sum_{j,k\ge 0}\abs{[z^j w^k]f_S}\,r^{j+k}=a_S+(1-a_S)M_r\Bigl(\frac{1-f_S}{1-a_S}\Bigr)>1,
+\]
+producing a Schur-class counterexample at radius $r$.
+\end{proof}
+
+Next we record two elementary bounds on the homogeneous parts $H_n(z,w):=\sum_{j+k=n}H_{jk}z^j w^k$ ($n\ge 1$) of any normalized positive-real function $H$. Let $\norm{H_n}_\infty:=\sup_{(z,w)\in\TT^2}\abs{H_n(z,w)}$ and $\norm{H_n}_1:=\sum_{j+k=n}\abs{H_{jk}}$.
+
+\begin{lem}\label{lem:homogeneous-bounds}
+Let $H$ be normalized positive-real on $\DD^2$. For every integer $n\ge 1$:
+\begin{enumerate}
+\item\label{item:carath} $\norm{H_n}_\infty\le 2$.
+\item\label{item:newman} For any univariate polynomial $q(x)=\sum_{j=0}^n b_j x^j$ of degree at most $n\ge 1$, $\norm{q}_1:=\sum_{j=0}^n\abs{b_j}\le\sqrt{n}\,\norm{q}_\infty$, where $\norm{q}_\infty=\sup_{\abs{x}=1}\abs{q(x)}$.
+\item\label{item:hom-l1} Consequently, $\norm{H_n}_1\le 2\sqrt{n}$, and the power series $\sum_{j+k>0}\abs{H_{jk}}r^{j+k}$ converges absolutely for every $0\le r<1$.
+\end{enumerate}
+\end{lem}
+
+\begin{proof}
+For \ref{item:carath}, fix any point $\zeta\in\TT^2$ and consider the one-variable slice $g(u):=H(u\zeta)=1+\sum_{n=1}^\infty H_n(\zeta)u^n$ ($u\in\DD$), which satisfies $g(0)=1$ and $\re g\ge 0$. Integrating $\re g(\rho e^{i\varphi})$ against $e^{-in\varphi}$ on the circle $\abs{u}=\rho<1$ gives
+\[
+\frac{1}{2\pi}\int_0^{2\pi}\bigl(2\re g(\rho e^{i\varphi})\bigr)e^{-in\varphi}\,d\varphi = H_n(\zeta)\rho^n.
+\]
+Since $\re g\ge 0$, taking moduli yields $\abs{H_n(\zeta)}\rho^n\le\frac{1}{2\pi}\int_0^{2\pi}2\re g(\rho e^{i\varphi})\,d\varphi=2\re g(0)=2$. Letting $\rho\uparrow 1$ gives $\abs{H_n(\zeta)}\le 2$ for every $\zeta\in\TT^2$.
+
+For \ref{item:newman} (Newman's inequality), rotate the variable $x\mapsto e^{i\alpha}x$ so that $b_0$ and $b_n e^{in\alpha}$ have the same argument, whence $\abs{b_0+b_n e^{in\alpha}}=\abs{b_0}+\abs{b_n}$. Evaluating the rotated polynomial $\tilde q(x)=q(e^{i\alpha}x)$ at the $n$-th roots of unity $\omega_m=e^{2\pi i m/n}$ ($0\le m<n$) collapses the endpoints $b_0$ and $b_n e^{in\alpha}$ into a single discrete Fourier coefficient while leaving $b_1,\dots,b_{n-1}$ orthogonal. Discrete Parseval therefore gives
+\[
+\bigl(\abs{b_0}+\abs{b_n}\bigr)^2+\sum_{0<j<n}\abs{b_j}^2=\frac{1}{n}\sum_{m=0}^{n-1}\abs{\tilde q(\omega_m)}^2\le\norm{q}_\infty^2.
+\]
+Applying Cauchy--Schwarz to the $n$ non-negative terms $\abs{b_0}+\abs{b_n}$ and $\abs{b_1},\dots,\abs{b_{n-1}}$ yields $\sum_{j=0}^n\abs{b_j}\le\sqrt{n}\,\norm{q}_\infty$ (valid for $n=1$ as well).
+
+For \ref{item:hom-l1}, apply \ref{item:newman} to $q(x):=H_n(x,1)$ and combine with \ref{item:carath}: since $\norm{q}_\infty=\norm{H_n}_\infty\le 2$, we obtain $\norm{H_n}_1=\norm{q}_1\le 2\sqrt{n}$. Absolute convergence of $\sum_{n\ge 1}\norm{H_n}_1 r^n$ for $r\in[0,1)$ follows immediately.
+\end{proof}
+
+\section{Agler unitary realization and two-dimensional polar model}\label{sec:agler}
+
+\subsection{Unitary realization on the bidisc}
+
+By Agler's Pick-interpolation / Schur-class decomposition on the bidisc (equivalently, And\^o's dilation theorem applied to the Cayley transform $(H-1)/(H+1)$), every normalized positive-real function admits a conservative two-block unitary realization.
+
+\begin{prop}\label{prop:unitary-realization}
+Let $H$ be normalized positive-real on $\DD^2$. Then there exist a Hilbert space $\mathcal{H}=\mathcal{H}_1\oplus\mathcal{H}_2$ with orthogonal projections $P_1,P_2$ onto $\mathcal{H}_1,\mathcal{H}_2$, a unit vector $v\in\mathcal{H}$, and a unitary operator $\cU\in\mathcal{B}(\mathcal{H})$ such that, writing $Z(z,w):=z P_1+w P_2$,
+\begin{equation}\label{eq:unitary-realization}
+h(z,w)+1=\frac{H(z,w)+1}{2}=\langle(I-Z(z,w)\cU)^{-1}v,\,v\rangle\qquad\bigl((z,w)\in\DD^2\bigr).
+\end{equation}
+Moreover, the vector functions $g_i:\DD^2\to\mathcal{H}_i$ defined by $F(z,w)=(g_1(z,w),g_2(z,w))/\sqrt{2}$ satisfy the Agler kernel identity
+\begin{equation}\label{eq:agler-kernel}
+H(z_1,z_2)+\overline{H(w_1,w_2)}=\sum_{i=1}^2 (1-z_i\bar{w}_i)\langle g_i(z),g_i(w)\rangle_{\mathcal{H}_i},
+\end{equation}
+with $g_i(0,0)=\sqrt{2}\,P_i v$ and $[z_j]g_i=\sqrt{2}\,P_i\cU P_j v$ (where $z_1=z$, $z_2=w$).
+\end{prop}
+
+\begin{proof}
+Apply the bidisc Agler decomposition to the Schur function $\phi=(H-1)/(H+1)$ and absorb the holomorphic scalar factor $H+1$ on both sides to obtain Hilbert spaces $\mathcal{H}_1,\mathcal{H}_2$ and holomorphic functions $g_i:\DD^2\to\mathcal{H}_i$ satisfying \eqref{eq:agler-kernel}, with inner products linear in the first variable. Set $F:=(g_1,g_2)/\sqrt{2}:\DD^2\to\mathcal{H}_1\oplus\mathcal{H}_2$, $v:=F(0,0)$, and $Z(z,w):=zP_1+wP_2$. Setting $w=0$ in \eqref{eq:agler-kernel} gives $\norm{v}^2=1$ and $H(z)+1=2\langle F(z),v\rangle$. Rearranging \eqref{eq:agler-kernel} gives
+\[
+\langle F(z)-v,\,F(w)-v\rangle=\langle Z(z)F(z),\,Z(w)F(w)\rangle\qquad(z,w\in\DD^2).
+\]
+Thus the lurking map $Z(z)F(z)\mapsto F(z)-v$ extends to an isometry on the closed linear span of $\{Z(z)F(z):z\in\DD^2\}$; enlarging $\mathcal{H}_1$ and $\mathcal{H}_2$ by auxiliary Hilbert spaces if necessary extends this isometry to a unitary operator $\cU_0$ on $\mathcal{H}$ satisfying $\cU_0 Z(z)F(z)=F(z)-v$, hence $F(z)=(I-\cU_0 Z(z))^{-1}v$ and $h(z)+1=\langle (I-\cU_0 Z(z))^{-1}v,v\rangle$.
+
+Finally, choosing an orthonormal basis respecting the decomposition $\mathcal{H}_1\oplus\mathcal{H}_2$ and taking the transpose of this scalar matrix entry swaps the operator order from $I-\cU_0 Z$ to $I-Z\cU$ with $\cU=\cU_0^{\mathsf{t}}$ and replaces $v$ by $\bar{v}$. Because the basis respects the two blocks, this transposition preserves the block masses $\norm{P_i v}^2$ and the singular values of the compression of $\cU$ to $\Span\{P_1 v,P_2 v\}$, giving \eqref{eq:unitary-realization}.
+\end{proof}
+
+\subsection{Two-dimensional compression and Schur complement}
+
+Given the unitary realization \eqref{eq:unitary-realization}, set $p_i:=\norm{P_i v}^2$ ($i=1,2$), so $p_1+p_2=1$. Let $V:=\Span\{P_1 v,P_2 v\}\subset\mathcal{H}$ be the active two-dimensional subspace; if $P_i v=0$ for some $i$, adjoin an arbitrary unit vector from $\mathcal{H}_i$ to $V$ so that $\dim V=2$ and $V=(V\cap\mathcal{H}_1)\oplus(V\cap\mathcal{H}_2)$.
+
+\begin{defn}\label{defn:compression-loss}
+Let $T:=P_V\cU|_V\in\mathcal{B}(V)$ be the compression of $\cU$ to $V$. Its \emph{trace loss} is
+\begin{equation}\label{eq:trace-loss}
+t:=\tr(I_V-\abs{T}),\qquad \abs{T}:=(T^*T)^{1/2}.
+\end{equation}
+\end{defn}
+
+Since $\cU$ is unitary, $T$ is a $2\times 2$ contraction, so $0\le\abs{T}\le I_V$ and $t\in[0,2]$. Notice that $t=0$ if and only if $T$ is unitary, which means $V$ is reducing for $\cU$ and $h$ is already given by a two-dimensional constant unitary model.
+
+\begin{prop}\label{prop:schur-complement}
+Decompose $\mathcal{H}=V\oplus V^\perp$ and write $\cU=\begin{pmatrix} T & U_{01} \\ U_{10} & U_{11}\end{pmatrix}$ and $Z_e(z,w):=Z(z,w)|_{V^\perp}$. Define the $2\times 2$ matrix-valued function
+\begin{equation}\label{eq:schur-W}
+W(z,w):=T+U_{01}Z_e(z,w)\bigl(I-U_{11}Z_e(z,w)\bigr)^{-1}U_{10}\qquad\bigl((z,w)\in\DD^2\bigr).
+\end{equation}
+Then $W$ is holomorphic on $\DD^2$, contractive ($\norm{W(z,w)}\le 1$ on $\DD^2$), and satisfies
+\begin{equation}\label{eq:h-via-W}
+h(z,w)+1=v^*\bigl(I_V-Z_V(z,w)W(z,w)\bigr)^{-1}v,
+\end{equation}
+where $Z_V(z,w)=\diag(z,w)$ is the restriction of $Z(z,w)$ to $V$.
+\end{prop}
+
+\begin{proof}
+Since $\norm{U_{11}}\le 1$ and $\norm{Z_e(z,w)}=\max(\abs{z},\abs{w})<1$ on $\DD^2$, the operator $I-U_{11}Z_e(z,w)$ is boundedly invertible and $W$ is holomorphic on $\DD^2$. Eliminating the $V^\perp$ component in the block system $(I-Z\cU)(x,y)=(v,0)$ yields $y=Z_e(U_{10}x+U_{11}y)$, whence $y=(I-Z_e U_{11})^{-1}Z_e U_{10}x=Z_e(I-U_{11}Z_e)^{-1}U_{10}x$ and $(I_V-Z_V W)x=v$, establishing \eqref{eq:h-via-W}. For contractivity, given $x\in V$, put $\tilde y=(I-U_{11}Z_e)^{-1}U_{10}x\in V^\perp$; then $\cU(x,Z_e\tilde y)=(Wx,\tilde y)$, so unitarity of $\cU$ implies
+\[
+\norm{Wx}^2+\norm{\tilde y}^2=\norm{x}^2+\norm{Z_e\tilde y}^2\le\norm{x}^2+\norm{\tilde y}^2,
+\]
+and cancelling $\norm{\tilde y}^2$ gives $\norm{Wx}\le\norm{x}$.
+\end{proof}
+
+Now take a left polar decomposition $T=PU$ on $V$, where $P\ge 0$ is positive semidefinite and $U$ is a $2\times 2$ unitary matrix (if $T$ is singular, choose any unitary extension $U$). Since $\abs{T}=U^*PU$, we have $\tr(I_V-P)=\tr(I_V-\abs{T})=t$. The associated \emph{two-dimensional polar model} is
+\begin{equation}\label{eq:polar-model}
+h_U(z,w):=v^*(I_V-Z_V(z,w)U)^{-1}v-1,\qquad H_U:=1+2h_U.
+\end{equation}
+
+\subsection{Explicit parameterization of the two-dimensional polar model}
+
+\begin{prop}\label{prop:polar-formula}
+After independent rotations of $(z,w)$, diagonal phase choices on the orthonormal basis of $V$, and optional complex conjugation of all Taylor coefficients---all of which preserve $M_r(H)$, $M_r(H_U)$, and $t$---the unitary matrix $U$ and unit vector $v=(v_1,v_2)^{\mathsf{t}}\in\CC^2$ may be put in the canonical form
+\[
+U=\begin{pmatrix} c & -s \\ s & c \end{pmatrix},\qquad c=\cos\theta,\quad s=\sin\theta,\quad \theta\in[0,\pi/2],
+\]
+with Bloch coordinates
+\begin{gather*}
+\tau:=\abs{v_1}^2-\abs{v_2}^2,\qquad X+iY:=2\bar{v}_1 v_2,\\
+u:=c\tau-sX,\qquad q:=s\tau+cX,\qquad Y=-\sqrt{1-u^2-q^2}\le 0.
+\end{gather*}
+In these parameters, $(u,q)\in\RR^2$ satisfies $u^2+q^2\le 1$, and
+\begin{equation}\label{eq:hU-explicit}
+h_U(z,w)=\frac{(c+u-isY)z/2+(c-u-isY)w/2-zw}{1-c(z+w)+zw}.
+\end{equation}
+In particular, the center $u=q=0$ ($Y=-1$) coincides with the one-parameter family $h_\theta$ of \eqref{eq:h-theta}.
+\end{prop}
+
+\begin{proof}
+Multiplying $Z_V(z,w)=\diag(z,w)$ by a diagonal unitary matrix rotates the rows of $U$ so that both diagonal entries of $U$ are real and non-negative; by unitarity of $U$, they are equal to some $c=\cos\theta\in[0,1]$ and the off-diagonal entries have modulus $s=\sin\theta$. Conjugating $U$ by a diagonal unitary matrix (and rotating the basis of $V$ and the full realization $\cU$ simultaneously, which leaves $t$ invariant) brings the off-diagonal entries to $-s$ and $s$, handling vanishing entries directly. Because $\norm{v}=1$, we have $\tau^2+X^2+Y^2=1$; since $(u,q)$ is a planar rotation of $(\tau,X)$, $u^2+q^2+Y^2=1$ as well. Taking complex conjugation of all coefficients flips the sign of $Y$ while keeping $c,s,u,q$ real, so we may assume $Y=-\sqrt{1-u^2-q^2}\le 0$. Explicitly inverting the $2\times 2$ matrix $I-\diag(z,w)U$ gives $\det(I-\diag(z,w)U)=1-c(z+w)+zw$ and directly yields \eqref{eq:hU-explicit}.
+\end{proof}
+
+\section{Pairwise coefficient domination via Jacobi polynomials}\label{sec:domination}
+
+In this section we prove that for every fixed angle $\theta\in[0,\pi/2]$ and every $(u,q)$ with $u^2+q^2\le 1$, every symmetric pair of Taylor coefficients of $h_U$ is dominated in modulus by the corresponding pair of the centered model $h_\theta$, with an explicit quantitative defect in $u^2$ and $q^2$.
+
+Fix $\theta\in[0,\pi/2]$, $c=\cos\theta$, $s=\sin\theta$, and define $f_{jk}:=[z^j w^k](1-cz-cw+zw)^{-1}$, with the convention $f_{jk}=0$ whenever $j<0$ or $k<0$. Fix $n=j+k>0$ and set
+\[
+X:=f_{j-1,k},\qquad Y_1:=f_{j,k-1},\qquad Z_1:=f_{j-1,k-1},\qquad F:=f_{jk},
+\]
+and
+\[
+A:=\frac{c(X+Y_1)}{2}-Z_1,\qquad B:=\frac{s(X+Y_1)}{2},\qquad D:=\frac{X-Y_1}{2},\qquad R:=A^2+B^2.
+\]
+Reading off $[z^j w^k]h_U$ from \eqref{eq:hU-explicit}, the centered coefficient $[z^j w^k]h_\theta$ equals $A+iB$. Swapping $(j,k)$ leaves $A,B,R$ unchanged and flips the sign of $D$. For the general polar model $h_U$, the pair of coefficients $[z^j w^k]h_U$ and $[z^k w^j]h_U$ have real parts $A\pm uD$ and identical imaginary parts $-Y B$, whose square is $(1-u^2-q^2)B^2$.
+
+\begin{lem}\label{lem:jacobi-minor}
+For all integers $j,k\ge 0$ with $j+k>0$ and all $\theta\in[0,\pi/2]$, we have $D^2\le R$.
+\end{lem}
+
+\begin{proof}
+Expanding $R-D^2$ using the recurrence $F-c(X+Y_1)+Z_1=0$ (valid for all $j+k>0$) gives the algebraic identity
+\[
+R-D^2=\Bigl(\frac{c(X+Y_1)}{2}-Z_1\Bigr)^2+\frac{(1-c^2)(X+Y_1)^2}{4}-\frac{(X-Y_1)^2}{4}=XY_1-Z_1 F.
+\]
+If $j=0$ or $k=0$ (an axial index), then $Z_1=0$ and one of $X,Y_1$ is zero, so $R-D^2=0$. By continuity in $c$, it suffices to prove $XY_1-Z_1 F>0$ for $j,k\ge 1$ and $0<c<1$.
+
+Write $1-cz-cw+zw=(1-cz)(1-cw)+s^2 zw$ and set $x:=-s^2/c^2<0$. Expanding $(1-cz)^{-1}(1-cw)^{-1}\bigl(1+\frac{s^2 zw}{(1-cz)(1-cw)}\bigr)^{-1}$ in powers of $z,w$ yields
+\[
+F=c^n T(x),\qquad T(x):=\sum_{\ell=0}^{\min(j,k)}\binom{j}{\ell}\binom{k}{\ell}x^\ell.
+\]
+Let $\Theta:=x\frac{d}{dx}$. Since lowering an upper index of a binomial coefficient satisfies $\binom{j-1}{\ell}=\bigl(1-\frac{\ell}{j}\bigr)\binom{j}{\ell}$, we have $X=c^{n-1}(1-\Theta/j)T(x)$, $Y_1=c^{n-1}(1-\Theta/k)T(x)$, and $Z_1=c^{n-2}(1-\Theta/j)(1-\Theta/k)T(x)$, so
+\begin{equation}\label{eq:minor-theta}
+XY_1-Z_1 F=\frac{c^{2n-2}}{jk}\bigl((\Theta T)^2-T\Theta^2 T\bigr)(x).
+\end{equation}
+Without loss of generality assume $1\le j\le k$. By the standard binomial expansion of the Jacobi polynomial $P_j^{(0,k-j)}$, we have the identity
+\[
+T(x)=(1-x)^j P_j^{(0,k-j)}\!\left(\frac{1+x}{1-x}\right).
+\]
+By orthogonality of Jacobi polynomials on $(-1,1)$, all $j$ roots of $P_j^{(0,k-j)}$ are simple and lie in $(-1,1)$. Since $x\mapsto (1+x)/(1-x)$ maps $(-\infty,0)$ bijectively onto $(-1,1)$, all $j$ roots $\rho_1,\dots,\rho_j$ of $T$ are simple and strictly negative. Whenever $T(x)\neq 0$, differentiating $\Theta T/T=\sum_{m=1}^j x/(x-\rho_m)$ yields
+\[
+\frac{(\Theta T)^2-T\Theta^2 T}{T^2}=-x\frac{d}{dx}\left(\frac{\Theta T}{T}\right)=\sum_{m=1}^j\frac{x\rho_m}{(x-\rho_m)^2}>0
+\]
+because $x<0$ and $\rho_m<0$. At any root $x=\rho_m$ of $T$, simplicity ensures $(\Theta T)(\rho_m)\neq 0$, so $(\Theta T)^2-T\Theta^2 T=(\Theta T)^2>0$. Thus \eqref{eq:minor-theta} is strictly positive for all $x<0$, proving $D^2\le R$.
+\end{proof}
+
+\begin{thm}\label{thm:pairwise-domination}
+For every $j+k>0$, $\theta\in[0,\pi/2]$, and $(u,q)\in\RR^2$ with $u^2+q^2\le 1$, let
+\[
+J:=\frac{\abs{[z^j w^k]h_U}+\abs{[z^k w^j]h_U}}{2},\qquad J':=\frac{\abs{\abs{[z^j w^k]h_U}-\abs{[z^k w^j]h_U}}}{2}.
+\]
+Then $J\le\sqrt{R}=\abs{[z^j w^k]h_\theta}$, and whenever $R>0$,
+\begin{equation}\label{eq:pair-defect}
+\sqrt{R}-J\ge\frac{B^2}{2\sqrt{R}}\left(q^2+\Bigl(1-\frac{D^2}{R}\Bigr)u^2\right).
+\end{equation}
+In particular, for every sequence of non-negative degree weights $\{w_n\}_{n\ge 1}$ (including $w_n=r^n$), $\sum_{j+k=n}\abs{[z^j w^k]h_U}\le\sum_{j+k=n}\abs{[z^j w^k]h_\theta}$ for every $n\ge 1$, and hence $\cM_r(h_U)\le\cM_r(h_\theta)$.
+\end{thm}
+
+\begin{proof}
+Set $M_\pm:=\abs{[z^j w^k]h_U}^2$ and $\abs{[z^k w^j]h_U}^2$, namely
+\[
+M_\pm=(A\pm uD)^2+(1-u^2-q^2)B^2=R+(D^2-B^2)u^2-B^2 q^2\pm 2AuD.
+\]
+Then $J^2+(J')^2=(M_++M_-)/2=R+(D^2-B^2)u^2-B^2 q^2$ and $4 J^2 (J')^2=(M_+-M_-)^2/4=4 A^2 D^2 u^2$, so $J^2$ and $(J')^2$ are the two real roots of the quadratic polynomial
+\[
+Q(y):=y^2-\bigl(R+(D^2-B^2)u^2-B^2 q^2\bigr)y+A^2 D^2 u^2.
+\]
+By Lemma~\ref{lem:jacobi-minor}, $D^2\le R=A^2+B^2$, so the sum of the two roots is at most $R+A^2 u^2\le 2R$. Evaluating $Q$ at $y=R$ gives
+\[
+Q(R)=R^2-R^2-R(D^2-B^2)u^2+RB^2 q^2+(R-B^2)D^2 u^2=B^2\bigl(R q^2+(R-D^2)u^2\bigr)\ge 0.
+\]
+Since the average of the two roots is at most $R$ and $Q(R)\ge 0$, both roots satisfy $0\le (J')^2\le J^2\le R$, whence $J\le\sqrt{R}$.
+
+For \eqref{eq:pair-defect}, assume $R>0$. Because $Q(R)=(R-J^2)(R-(J')^2)$ and $0\le R-(J')^2\le R$, we have
+\[
+R-J^2\ge\frac{Q(R)}{R}=B^2\left(q^2+\Bigl(1-\frac{D^2}{R}\Bigr)u^2\right).
+\]
+Dividing by $\sqrt{R}+J\le 2\sqrt{R}$ yields \eqref{eq:pair-defect}. Summing over unordered pairs $\{j,k\}$ with $j+k=n$ (counting diagonal terms $j=k$ once) gives layerwise domination $\norm{(h_U)_n}_1\le\norm{(h_\theta)_n}_1$ for every $n\ge 1$.
+\end{proof}
+
+\section{Degree-10 semidefinite certificate and lower bound}\label{sec:degree10}
+
+To confine any potential counterexample to a tiny neighborhood of the two-dimensional polar models, we exploit Kirschenman's degree-$10$ semidefinite certificate \cite{Kir26}. Fix the rational radii
+\[
+r_0:=\frac{4192}{13843}\approx 0.3028245322545691,\qquad R_0:=\frac{30282528}{10^8}=0.30282528,
+\]
+and let $H$ be any normalized positive-real function on $\DD^2$ with $M_{R_0}(H)\ge 1$. Independently rotating $z$ and $w$ so that $H_{10},H_{01}\in\RR_{\ge 0}$ does not change $M_{R_0}(H)$.
+
+Order the $66$ multi-indices $I:=\{(a,b)\in\NN^2:a+b\le 10\}$ by increasing total degree $a+b$ and decreasing $a$ within each degree, indexing them $0,1,\dots,65$ so that index $0$ is $(0,0)$, index $1$ is $(1,0)$, and index $2$ is $(0,1)$. Let $J_1,J_2\in\RR^{66\times 66}$ denote the truncated shift matrices incrementing the first or second coordinate inside $I$ (and sending degree-$10$ indices to $0$). For the Agler vector functions $g_1,g_2$ of Proposition~\ref{prop:unitary-realization}, let $G_i\in\CC^{66\times 66}$ ($i=1,2$) be the Hermitian positive-semidefinite Gram matrix of the Taylor coefficients $\{g_{i,\alpha}\}_{\alpha\in I}$, i.e., $(G_i)_{\alpha\beta}=\langle g_{i,\beta},g_{i,\alpha}\rangle$. Expanding \eqref{eq:agler-kernel} to total degree $10$ shows that the matrix
+\begin{equation}\label{eq:gram-identity}
+E:=\sum_{i=1}^2\bigl(G_i-J_i G_i J_i^*\bigr)
+\end{equation}
+has first column $(2,H_{10},H_{01},\dots,H_{0,10})^{\mathsf{t}}$, conjugate-transpose first row, and zeros in all remaining entries $(a,b)$ with $a,b\ge 1$.
+
+For any $66\times 66$ matrix $Z$, write $\mathcal{D}_i(Z):=J_i^* Z J_i-Z$ ($i=1,2$). The Kirschenman integer certificate \cite{Kir26} provides a rational constant
+\[
+B_0:=\frac{140734806867031}{140737488355328}\approx 0.9999809468808141,
+\]
+a Hermitian matrix $Z_0$, and for each multi-index $m\in I$ of total degree $\abs{m}\ge 2$ ($63$ modes in total) matrices $Z_m,P_{mi},Q_{mi}\in\CC^{66\times 66}$ ($i=1,2$) with the following structural properties:
+\begin{itemize}
+\item The first column of $Z_0$ is $(-B_0/2,\,r_0/2,\,r_0/2,\,0,\dots,0)^{\mathsf{t}}$.
+\item The first column of $Z_m$ is $e_m/2$ and its first row is zero.
+\item Writing $U_{mi}:=r_0^{\abs{m}}\mathcal{D}_i(Z_m)$, the certificate data satisfy the finite strict positive-definiteness conditions
+\begin{equation}\label{eq:sdp-psd}
+\mathcal{D}_i(Z_0)-\sum_{\abs{m}\ge 2}(P_{mi}+Q_{mi})\succ 0,\qquad
+\begin{pmatrix} P_{mi} & U_{mi} \\ U_{mi}^* & Q_{mi}\end{pmatrix}\succ 0
+\qquad(i=1,2,\;\abs{m}\ge 2).
+\end{equation}
+\end{itemize}
+Moreover, the data are invariant under simultaneous interchange of the two variables $(z,w)$ and directions $i=1\leftrightarrow 2$, so checking \eqref{eq:sdp-psd} for direction $i=1$ together with swap invariance certifies both directions.
+
+\begin{prop}\label{prop:degree10-sdp}
+Let $u_m\in\TT$ be unit complex numbers chosen so that $u_m H_m=\abs{H_m}$ for each $\abs{m}\ge 2$ (arbitrarily if $H_m=0$), and define
+\[
+D_i:=\mathcal{D}_i(Z_0)+\sum_{\abs{m}\ge 2}\bigl(u_m U_{mi}+\bar{u}_m U_{mi}^*\bigr)\qquad(i=1,2).
+\]
+Then $D_i\succeq 0$ for $i=1,2$, and the non-negative residual $\delta:=\sum_{i=1}^2\tr(D_i G_i)$ satisfies the exact identity
+\begin{equation}\label{eq:delta-identity}
+\delta=B_0-\sum_{n=1}^{10} r_0^n\norm{H_n}_1.
+\end{equation}
+Furthermore, if $M_{R_0}(H)\ge 1$, then
+\begin{equation}\label{eq:delta-upper}
+0\le\delta\le B_0-1+2\sum_{n\ge 1}\sqrt{n}\,w_n<4.04\times 10^{-6},
+\end{equation}
+where $w_n:=R_0^n-r_0^n$ for $1\le n\le 10$ and $w_n:=R_0^n$ for $n\ge 11$.
+\end{prop}
+
+\begin{proof}
+Compressing each $132\times 132$ block matrix in \eqref{eq:sdp-psd} onto vectors of the form $(x,\bar{u}_m x)^{\mathsf{t}}$ yields $P_{mi}+Q_{mi}+u_m U_{mi}+\bar{u}_m U_{mi}^*\succeq 0$. Summing over all $63$ modes $\abs{m}\ge 2$ and adding $\mathcal{D}_i(Z_0)-\sum_m(P_{mi}+Q_{mi})\succ 0$ shows $D_i\succ 0$. Since $G_i\succeq 0$, we have $\delta=\sum_{i=1}^2\tr(D_i G_i)\ge 0$. Using the adjoint identity $\tr(\mathcal{D}_i(Z)G_i)=-\tr(Z(G_i-J_i G_i J_i^*))$ and \eqref{eq:gram-identity}, we compute
+\[
+\delta=-\tr\Bigl(\Bigl(Z_0+\sum_{\abs{m}\ge 2}r_0^{\abs{m}}(u_m Z_m+\bar{u}_m Z_m^*)\Bigr)E\Bigr)=B_0-\sum_{n=1}^{10} r_0^n\norm{H_n}_1,
+\]
+using $H_{10},H_{01}\ge 0$ and $u_m H_m+\bar{u}_m\overline{H}_m=2\abs{H_m}$.
+
+Finally, if $M_{R_0}(H)=\sum_{n=1}^\infty R_0^n\norm{H_n}_1\ge 1$, then subtracting $1\le M_{R_0}(H)$ from \eqref{eq:delta-identity} and invoking Lemma~\ref{lem:homogeneous-bounds}\ref{item:hom-l1} ($\norm{H_n}_1\le 2\sqrt{n}$) gives
+\[
+\delta\le B_0-1+\sum_{n=1}^\infty w_n\norm{H_n}_1\le B_0-1+2\sum_{n=1}^\infty\sqrt{n}\,w_n.
+\]
+Bounding the finite terms by integer square roots and the geometric tail $\sum_{n\ge 11}\sqrt{n}\,R_0^n$ certifies $B_0-1+2\sum_{n\ge 1}\sqrt{n}\,w_n<4.04\times 10^{-6}$.
+\end{proof}
+
+\begin{cor}\label{cor:degree10-lower}
+$K_2\ge r_0=4192/13843$.
+\end{cor}
+
+\begin{proof}
+Since $\delta\ge 0$ in \eqref{eq:delta-identity}, we have $\sum_{n=1}^{10} r_0^n\norm{H_n}_1\le B_0<1$ for every normalized positive-real $H$. Adding the Newman tail bound $2\sum_{n\ge 11}\sqrt{n}\,r_0^n<1-B_0$ gives $M_{r_0}(H)<1$ for every normalized positive-real $H$, hence $K_2\ge r_0$ by Proposition~\ref{prop:herglotz-reduction}.
+\end{proof}
+
+\section{Phase localization, transverse leakage, and bootstrap}\label{sec:localization}
+
+\subsection{Schur-complement phase decoupling and tangent-triangle covers}
+
+For each of the $63$ modes $m$ ($\abs{m}\ge 2$) and each direction $i\in\{1,2\}$, abbreviate $(P,Q,U)=(P_{mi},Q_{mi},U_{mi})$ and define the Hermitian matrices
+\begin{equation}\label{eq:schur-decouple}
+A_{mi}:=\frac{1}{2}\bigl(P-UQ^{-1}U^*+Q-U^*P^{-1}U\bigr),\qquad B_{mi}:=P+Q-A_{mi}.
+\end{equation}
+Because $\begin{pmatrix}P&U\\U^*&Q\end{pmatrix}\succ 0$, both Schur complements $P-UQ^{-1}U^*$ and $Q-U^*P^{-1}U$ are positive definite, and completing the square twice gives
+\begin{align*}
+B_{mi}+uU+\bar{u}U^*
+&=\frac{1}{2}(Q^{1/2}u+Q^{-1/2}U^*)^*(Q^{1/2}u+Q^{-1/2}U^*)\\
+&\quad+\frac{1}{2}(P^{1/2}\bar{u}+P^{-1/2}U)^*(P^{1/2}\bar{u}+P^{-1/2}U)\succeq 0
+\end{align*}
+for every $\abs{u}=1$. Setting the phase-independent core $M_i:=\mathcal{D}_i(Z_0)-\sum_{\abs{m}\ge 2}B_{mi}\succ 0$, we obtain the exact decomposition
+\begin{equation}\label{eq:Di-decomp}
+D_i=M_i+\sum_{\abs{m}\ge 2}\bigl(B_{mi}+u_m U_{mi}+\bar{u}_m U_{mi}^*\bigr),
+\end{equation}
+allowing us to drop all non-negative mode terms except a chosen subset of low-degree phases.
+
+Taking complex conjugates of all coefficients of $H$ if necessary, we fix the sign convention $\im H_{11}\le 0$ (which leaves $H_{10},H_{01}\ge 0$ unchanged). Writing $x=\tan(\abs{\arg H_{jk}}/2)$, consider the admissible phase windows in Table~\ref{tab:phase-windows}.
+
+\begin{table}[ht]
+\centering
+\caption{Admissible low-degree coefficient phase windows for $M_{R_0}(H)\ge 1$ (with $H_{10},H_{01}\ge 0$ and $\im H_{11}\le 0$).}
+\label{tab:phase-windows}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Multi-index $(j,k)$ & Sign of $\im H_{jk}$ & Range of $x=\tan(\abs{\arg H_{jk}}/2)$ \\
+\midrule
+$(2,0),\,(0,2)$ & $+$ & $[0.30,\,0.42]$ \\
+$(1,1)$ & $-$ & $[0.44,\,0.512]$ \\
+$(3,0),\,(0,3)$ & $+$ & $[0.695,\,0.955]$ \\
+$(2,1),\,(1,2)$ & $-$ & $[0.24,\,0.365]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{prop}\label{prop:phase-projection}
+Suppose $H$ is normalized positive-real with $H_{10},H_{01}\ge 0$, $\im H_{11}\le 0$, and $M_{R_0}(H)\ge 1$.
+\begin{enumerate}
+\item\label{item:phase-in-window} The phases of $H_{20},H_{02},H_{11},H_{30},H_{03},H_{21},H_{12}$ must all lie in the intervals and sign classes of Table~\ref{tab:phase-windows}.
+\item\label{item:proj-bounds} Set $C:=0.60+0.49i$, $D:=1-C$, and define the $2\times 2$ matrix $(c_{ij})$ with $c_{11}=c_{22}=C$ and $c_{12}=c_{21}=D$. Then the Agler vectors satisfy
+\begin{equation}\label{eq:two-quad-bounds}
+\sum_{i,j=1}^2\norm{g_{i,e_j}-c_{ij}g_{i,0}}^2\le 2300\,\delta,\qquad
+\frac{7}{2000}\sum_{i,j=1}^2\norm{g_{i,e_j}^\perp}^2\le\delta,
+\end{equation}
+where $g_{i,e_j}^\perp$ denotes the orthogonal projection of $g_{i,e_j}$ onto $(\CC g_{i,0})^\perp$.
+\end{enumerate}
+\end{prop}
+
+\begin{proof}
+Every circular arc on $\TT$ with endpoints $a,b\in\TT$ ($\re(a\bar{b})>-1$) lies inside the closed tangent triangle with vertices $a$, $b$, and $(a+b)/(1+\re(a\bar{b}))$. Because the matrix $M_i+\sum_{m\in S}(B_{mi}+u_m U_{mi}+\bar{u}_m U_{mi}^*)$ is affine in each phase $u_m$, positive definiteness on an arc (or Cartesian product of arcs) follows from exact positive-definiteness checks at the finitely many rational triangle vertices (or vertex pairs).
+
+If any of the seven coefficients in Table~\ref{tab:phase-windows} lies outside its listed window or has the wrong relative sign, exact vertex checks establish $D_i\succeq 0.000002021\,e_0 e_0^*$ for both directions $i=1,2$. Since $\sum_{i=1}^2(G_i)_{00}=\sum_{i=1}^2\norm{g_{i,0}}^2=2$, taking traces gives $\delta\ge 2\times 0.000002021=4.042\times 10^{-6}$, contradicting \eqref{eq:delta-upper}. This proves \ref{item:phase-in-window}.
+
+Inside the allowed arcs of Table~\ref{tab:phase-windows}, setting $\eta:=13/20$ and letting $u_0$ be an arc center and $\gamma\ge\max_u\abs{u-\eta u_0}-(1-\eta)$, convexity on the closed unit disc yields
+\[
+B_{mi}+u U_{mi}+\bar{u}U_{mi}^*\succeq \eta(B_{mi}+u_0 U_{mi}+\bar{u}_0 U_{mi}^*)-\gamma B_{mi}.
+\]
+With this reduction, exact positive-definiteness checks across the $504$ rational vertices establish
+\[
+D_i\succeq\frac{1}{2300}V_i V_i^*\qquad\text{and}\qquad D_i|_{\text{non-constant}}\succeq\frac{7}{2000}(e_1 e_1^*+e_2 e_2^*),
+\]
+where the two columns of $V_i\in\CC^{66\times 2}$ are $e_j-c_{ij}e_0$ ($j=1,2$). Pairing the first inequality with $G_i$ and summing over $i=1,2$ gives the first bound in \eqref{eq:two-quad-bounds}. For the second, decompose each $g_{i,\alpha}=g_{i,\alpha}^\parallel+g_{i,\alpha}^\perp$ relative to $\CC g_{i,0}$; the Gram matrix splits as $G_i=G_i^\parallel+G_i^\perp$ with both summands positive semidefinite, so $\tr(D_i G_i)\ge\tr(D_i G_i^\perp)$. Because $(G_i^\perp)_{00}=0$, restricting $D_i$ to its non-constant principal submatrix gives the second inequality in \eqref{eq:two-quad-bounds}.
+\end{proof}
+
+\subsection{State-mass control and transverse leakage}
+
+\begin{lem}\label{lem:mass-leakage}
+Under the hypotheses of Proposition~\ref{prop:phase-projection}, let $p:=\norm{P_1 v}^2$. Then $0.414<p<0.586$, every singular value $\sigma$ of $T=P_V\cU|_V$ satisfies $\sigma>0.998$, and the trace loss satisfies
+\begin{equation}\label{eq:t-linear-delta}
+t\le C_0\,\delta,\qquad C_0:=\bigl(2\cdot 0.414\cdot 0.0035\cdot 1.998\bigr)^{-1}.
+\end{equation}
+\end{lem}
+
+\begin{proof}
+By Proposition~\ref{prop:unitary-realization}, $g_{i,0}=\sqrt{2}\,P_i v$ and $g_{i,e_j}=\sqrt{2}\,P_i\cU P_j v$. For each $j\in\{1,2\}$, since $\cU$ is unitary, the sum of squared norms across $i=1,2$ of $g_{i,e_j}/\sqrt{2}$ equals $\norm{\cU P_j v}^2=\norm{P_j v}^2$, giving the true probability vector $(p,1-p)$. On the other hand, the predicted vector $c_{ij}g_{i,0}/\sqrt{2}$ has column squared-norm sum
+\[
+\bigl(\abs{C}^2 p+\abs{D}^2(1-p),\;\abs{D}^2 p+\abs{C}^2(1-p)\bigr)=(0.4001+0.2p,\;0.6001-0.2p),
+\]
+whose entries sum to $1.0002$ (since $\abs{C}^2=0.6001$ and $\abs{D}^2=0.4001$). By the first inequality of \eqref{eq:two-quad-bounds} and the reverse triangle inequality on each column, the Euclidean distance between the entrywise square roots of $(p,1-p)$ and the normalized predicted probability vector is at most $\sqrt{2300\,\delta/2}+0.0001<0.0684$. By Cauchy--Schwarz, for any two probability distributions $(p_j)$ and $(q_j)$, the total variation distance satisfies
+\[
+\frac{1}{2}\sum_j\abs{p_j-q_j}=\frac{1}{2}\sum_j\abs{\sqrt{p_j}-\sqrt{q_j}}\bigl(\sqrt{p_j}+\sqrt{q_j}\bigr)\le\left(\sum_j\bigl(\sqrt{p_j}-\sqrt{q_j}\bigr)^2\right)^{1/2}
+\]
+(using $\sum_j(\sqrt{p_j}+\sqrt{q_j})^2\le 2\sum_j(p_j+q_j)=4$). Substituting the affine formula yields $\abs{p-(0.4001+0.2p)/1.0002}<0.0684$, whence $0.414<p<0.586$.
+
+Let $e_j':=P_j v/\sqrt{p_j}$ ($j=1,2$, $p_1=p$, $p_2=1-p$) be the orthonormal basis of $V$. Since $g_{i,e_j}^\perp=\sqrt{2}\,P_i(I-P_V)\cU P_j v$, summing over $i,j$ gives
+\[
+\sum_{i,j=1}^2\norm{g_{i,e_j}^\perp}^2=2\sum_{j=1}^2 p_j\norm{(I-P_V)\cU e_j'}^2=2\sum_{j=1}^2 p_j\bigl(1-\norm{T e_j'}^2\bigr).
+\]
+Using $\min(p,1-p)>0.414$ and the second inequality of \eqref{eq:two-quad-bounds}, we deduce
+\[
+\tr(I_V-T^*T)=\sum_{j=1}^2\bigl(1-\norm{T e_j'}^2\bigr)\le\frac{\delta}{2\cdot 0.414\cdot 0.0035}<0.002.
+\]
+Hence every singular value $\sigma$ of $T$ satisfies $1-\sigma^2<0.002$, so $\sigma>0.998$. Using $1-\sigma=(1-\sigma^2)/(1+\sigma)\le(1-\sigma^2)/1.998$ for both singular values yields \eqref{eq:t-linear-delta}.
+\end{proof}
+
+\subsection{Operator telescoping and bootstrap to \texorpdfstring{$t<1/20000$}{t < 1/20000}}
+
+\begin{thm}\label{thm:bootstrap}
+If $H$ is normalized positive-real on $\DD^2$ and $M_{R_0}(H)\ge 1$, then its two-dimensional compression trace loss satisfies
+\begin{equation}\label{eq:t-bootstrap}
+t<0.000045181<\frac{1}{20000}.
+\end{equation}
+\end{thm}
+
+\begin{proof}
+Fix a torus direction $\zeta=(\zeta_1,\zeta_2)\in\TT^2$ and set $L:=\cU Z(\zeta)$, $A:=P_V L|_V$, $A_U:=U Z_V(\zeta)$, and $Q_V:=I-P_V$. Since $P_V\cU|_V=T=PU$ with $\norm{I_V-P}\le t$, we have $\norm{A-A_U}\le t$. Because $\cU$ is unitary,
+\[
+\norm{Q_V L P_V}^2=\norm{P_V-T^*T}\le 1-\sigma_{\min}^2\le 2t,\qquad\text{and similarly}\qquad\norm{P_V L Q_V}\le\sqrt{2t}.
+\]
+By induction on $k\ge 1$, writing $Q_V L^k P_V=Q_V L P_V (P_V L^{k-1} P_V)+Q_V L Q_V(Q_V L^{k-1} P_V)$ gives $\norm{Q_V L^k P_V}\le k\sqrt{2t}$. Telescoping the compression
+\[
+P_V L^n|_V-A^n=\sum_{k=1}^{n-1} P_V L^{n-1-k} P_V (P_V L Q_V)(Q_V L^k P_V)
+\]
+yields
+\[
+\norm{P_V L^n|_V-A^n}\le\sum_{k=1}^{n-1}(\sqrt{2t})(k\sqrt{2t})=n(n-1)t,
+\]
+while telescoping $A^n-A_U^n=\sum_{k=0}^{n-1}A^k(A-A_U)A_U^{n-1-k}$ gives $\norm{A^n-A_U^n}\le nt$. Summing both bounds gives $\norm{P_V L^n|_V-A_U^n}\le n^2 t$, and therefore $\abs{(H-H_U)_n(\zeta)}\le 2n^2 t$ for every $\zeta\in\TT^2$. Applying Lemma~\ref{lem:homogeneous-bounds}\ref{item:newman} yields $\norm{(H-H_U)_n}_1\le 2 n^{5/2} t$ for every $n\ge 1$.
+
+Now combine \eqref{eq:delta-identity}, $M_{R_0}(H)\ge 1$, the triangle inequality, and layerwise pairwise domination $\norm{(H_U)_n}_1\le\norm{(1+2h_\theta)_n}_1$ from Theorem~\ref{thm:pairwise-domination}:
+\begin{equation}\label{eq:bootstrap-ineq}
+\delta\le B_0-1+\max_{0\le\theta\le\pi/2}\sum_{n=1}^\infty w_n\norm{(1+2h_\theta)_n}_1+2t\sum_{n=1}^\infty n^{5/2} w_n.
+\end{equation}
+To rigorously bound the maximum over $\theta$, partition $a=\tan(\theta/2)\in[0,1]$ into $20{,}000$ equal subintervals and evaluate the rational midpoints in exact integer arithmetic through degree $26$. Since the angular derivative of $(U Z(\zeta))^n$ has norm at most $n$ by telescoping, the Lipschitz constant of $\sum_n w_n\norm{(1+2h_\theta)_n}_1$ with respect to $\theta$ is at most $2\sum_{n\ge 1} n^{3/2} w_n$, so the midpoint interpolation error is bounded by $2\sum_{n\ge 1} n^{3/2}w_n/20000$, with degrees $>26$ bounded by the Newman geometric tail. This certifies
+\[
+B_0-1+\max_{0\le\theta\le\pi/2}\sum_{n=1}^\infty w_n\norm{(1+2h_\theta)_n}_1<1.468731\times 10^{-7}
+\quad\text{and}\quad
+2\sum_{n=1}^\infty n^{5/2}w_n<0.002539361.
+\]
+Substituting \eqref{eq:bootstrap-ineq} into \eqref{eq:t-linear-delta} gives $t\le C_0(1.468731\times 10^{-7}+0.002539361\,t)$. Solving for $t$ (since $C_0\cdot 0.002539361<0.44<1$) yields $t<0.000045181<1/20000$.
+\end{proof}
+
+\section{Exact defect identity and Fourier matrix symbol lower bound}\label{sec:defect}
+
+\subsection{Resolvent defect identity and matrix Herglotz measure}
+
+Continuing with the polar factorization $T=PU$ and Schur complement $W$ of Proposition~\ref{prop:schur-complement}, abbreviate $Z=Z_V(z,w)=\diag(z,w)$ and define on $\DD^2$ the matrix- and vector-valued holomorphic functions
+\begin{gather*}
+R:=(I-ZU)^{-1},\qquad A:=v^* RZ,\qquad B:=URv,\\
+S:=(I+UZ)(I-UZ)^{-1},\qquad C:=I-WU^*,\qquad F:=C\bigl(2I+(S-I)C\bigr)^{-1}.
+\end{gather*}
+
+\begin{prop}\label{prop:defect-identity}
+The function $F$ is holomorphic on $\DD^2$ with $\re F(z,w):=\frac{1}{2}(F(z,w)+F(z,w)^*)\succeq 0$ everywhere on $\DD^2$, satisfies $F(0,0)=(I-P)/2$ and $2\tr F(0,0)=t$, and obeys the exact defect identity
+\begin{equation}\label{eq:defect-2AFB}
+h_U(z,w)-h(z,w)=2A(z,w)F(z,w)B(z,w)\qquad\bigl((z,w)\in\DD^2\bigr).
+\end{equation}
+\end{prop}
+
+\begin{proof}
+Observe that $S-I=2UZ(I-UZ)^{-1}$, so
+\[
+2I+(S-I)C=2(I-UZ)^{-1}\bigl((I-UZ)+UZ(I-WU^*)\bigr)=2(I-UZ)^{-1}(I-UZWU^*).
+\]
+Because $\norm{Z}<1$, $\norm{U}=1$, and $\norm{W}\le 1$ on $\DD^2$, both factors are invertible on $\DD^2$, so $F$ is holomorphic on $\DD^2$. Replacing $W$ by $\sigma W$ with $0<\sigma<1$ makes $I-\sigma WU^*$ invertible with strictly positive real part for $C_\sigma^{-1}(2I-C_\sigma)=(I+\sigma WU^*)(I-\sigma WU^*)^{-1}$, and likewise $\re S\succ 0$ on $\DD^2$; hence $F_\sigma^{-1}=(I+\sigma WU^*)(I-\sigma WU^*)^{-1}+S$ has strictly positive-definite real part, which implies $\re F_\sigma\succ 0$. Letting $\sigma\uparrow 1$ gives $\re F\succeq 0$. At $(z,w)=(0,0)$, $S(0)=I$ and $W(0)=T=PU$, so $C(0)=I-P$ and $F(0)=(I-P)/2$, whence $2\tr F(0)=\tr(I-P)=t$.
+
+For \eqref{eq:defect-2AFB}, since $CU=U-W$, we have $I-ZW=(I-ZU)(I+RZCU)$ and thus $(I-ZW)^{-1}=(I+RZCU)^{-1}R$, which gives
+\[
+(I-ZU)^{-1}-(I-ZW)^{-1}=RZCU\bigl(I+RZCU\bigr)^{-1}R.
+\]
+Using $U(I+RZCU)^{-1}=(I+URZC)^{-1}U$ and $URZ=U(I-ZU)^{-1}Z=(I-UZ)^{-1}UZ=\frac{1}{2}(S-I)$, we obtain $I+URZC=\frac{1}{2}\bigl(2I+(S-I)C\bigr)$, hence
+\[
+(I-ZU)^{-1}-(I-ZW)^{-1}=2RZC\bigl(2I+(S-I)C\bigr)^{-1}UR=2RZFUR.
+\]
+Pre-multiplying by $v^*$ and post-multiplying by $v$ yields $h_U-h=2AFB$.
+\end{proof}
+
+Now consider any linear functional $L_\lambda(x):=\re\sum_{j+k>0}\lambda_{jk} x_{jk}$ defined by support weights $\lambda_{jk}\in\CC$ satisfying $\abs{\lambda_{jk}}\le r^{j+k}$ (with $\lambda_{00}=0$). Form the $2\times 2$ matrix Fourier coefficients
+\begin{equation}\label{eq:Cjk-symbol}
+C_{jk,ab}:=\sum_{m,n\ge 0}\lambda_{j+m,k+n}[z^m w^n](A_a B_b)\qquad(j,k\ge 0,\;a,b\in\{1,2\}),
+\end{equation}
+and the $2\times 2$ Hermitian matrix symbol on $\TT^2$
+\begin{equation}\label{eq:Psi-symbol}
+\Psi(x,y):=\Herm\!\left(C_{00}+2\sum_{j+k>0} C_{jk} e^{i(jx+ky)}\right),
+\end{equation}
+where $\Herm(D):=(D+D^*)/2$.
+
+\begin{prop}\label{prop:matrix-measure}
+There exists a $2\times 2$ positive-semidefinite matrix Borel measure $\mu$ on $\TT^2$ with total mass $\mu(\TT^2)=F(0)=(I-P)/2$, first-quadrant moments $\int_{\TT^2} e^{-i(jx+ky)}\,d\mu=F_{jk}/2$ for $j+k>0$ ($j,k\ge 0$), and vanishing mixed-sign moments $\int_{\TT^2} e^{-i(jx+ky)}\,d\mu=0$ whenever $jk<0$. Consequently,
+\begin{equation}\label{eq:pairing-integral}
+L_\lambda(2AFB)=2\int_{\TT^2}\tr\bigl(\Psi(x,y)^{\mathsf{t}}\,d\mu(x,y)\bigr).
+\end{equation}
+In particular, if $\widetilde{\Psi}=\Psi+Q$ differs from $\Psi$ by a Hermitian matrix trigonometric polynomial $Q$ supported solely on mixed-sign frequencies ($jk<0$) and satisfies $\widetilde{\Psi}(x,y)\succeq\eta I_2$ for all $(x,y)\in\TT^2$, then $L_\lambda(2AFB)\ge\eta t$.
+\end{prop}
+
+\begin{proof}
+For $0<\sigma<1$, the dilated matrix function $\re F(\sigma e^{ix},\sigma e^{iy})\succeq 0$ defines a positive-semidefinite matrix measure $d\mu_\sigma:=\re F(\sigma e^{ix},\sigma e^{iy})\,\frac{dx\,dy}{(2\pi)^2}$ on $\TT^2$ of constant total mass $F(0)$. Term-by-term Fourier integration gives $\int_{\TT^2} e^{-i(jx+ky)}\,d\mu_\sigma=\frac{1}{2}\sigma^{j+k}F_{jk}$ for $j,k\ge 0$ ($j+k>0$) and $0$ whenever $jk<0$. By weak-$*$ compactness of positive-semidefinite matrix measures of fixed total mass, a subsequential weak-$*$ limit $\mu$ inherits all of these moments. Expanding $L_\lambda(2AFB)$ in Taylor coefficients of $A,F,B$ and aligning signs gives \eqref{eq:pairing-integral}. Because the mixed-sign moments of $\mu$ vanish, replacing $\Psi$ by $\Psi+Q$ leaves the integral unchanged, and $\widetilde{\Psi}^{\mathsf{t}}\succeq\eta I_2$ implies $L_\lambda(2AFB)\ge 2\eta\tr\mu(\TT^2)=\eta t$.
+\end{proof}
+
+We also record a state-independent tail estimate valid for the same $F$ paired with any two-dimensional model $(U,v)$.
+
+\begin{lem}\label{lem:universal-tail}
+For any $F$ as in Proposition~\ref{prop:defect-identity} and any unitary $U$ and unit vector $v\in\CC^2$, the degree-$d$ homogeneous part $(2AFB)_d$ ($d\ge 1$) satisfies
+\[
+\norm{(2AFB)_d}_\infty\le t d^2,\qquad \sum_{j+k=d}\abs{(2AFB)_{jk}}^2\le t^2 d^4,\qquad \norm{(2AFB)_d}_1\le t d^2\sqrt{d+1}.
+\]
+\end{lem}
+
+\begin{proof}
+Along any one-variable slice $u\mapsto F(u\zeta)$ ($\zeta\in\TT^2$), the matrix Carath\'eodory inequality for $\re F\succeq 0$ gives $\norm{F_0}\le\tr F(0)=t/2$ and $\norm{F_b(\zeta)}\le 2\norm{F_0}\le t$ for every homogeneous degree $b>0$. On $\TT^2$, the homogeneous components $A_{\ell+1}(\zeta)=v^*(Z(\zeta)U)^\ell Z(\zeta)$ and $B_m(\zeta)=U(Z(\zeta)U)^m v$ are row and column vectors of Euclidean norm $1$. Summing over all triples $(\ell,m,b)\in\NN^3$ with $1+\ell+m+b=d$ (there are $\binom{d+1}{2}$ triples, with the $b=0$ terms contributing $d\cdot(t/2)$ and $b>0$ terms contributing $\frac{d(d-1)}{2}\cdot t$) gives $\abs{(2AFB)_d(\zeta)}\le 2\bigl(\frac{d}{2}+\frac{d(d-1)}{2}\bigr)t=t d^2$. Parseval on $\TT^2$ yields $\sum_{j+k=d}\abs{(2AFB)_{jk}}^2\le t^2 d^4$, and Cauchy--Schwarz over the $d+1$ terms gives $\norm{(2AFB)_d}_1\le t d^2\sqrt{d+1}$.
+\end{proof}
+
+\subsection{Explicit mixed-frequency correction and \texorpdfstring{$128\times 128$}{128 x 128} torus lower bound}
+
+Fix the reference half-angle $a_*:=3558954454/10^{10}$, with $c_*=(1-a_*^2)/(1+a_*^2)$, $s_*=2a_*/(1+a_*^2)$, and centered state $v_*=(-1,i)/\sqrt{2}$, producing $h_*=h_{\theta_*^{\mathrm{ref}}}$ and its associated $A_*,B_*$ and support phases $\lambda^*_{jk}:=r^{j+k}\overline{(h_*)_{jk}}/\abs{(h_*)_{jk}}$.
+
+\begin{thm}\label{thm:symbol-lower}
+For every radius $r\in[0.30282450,\,0.30282530]$, adding the mixed-frequency Hermitian trigonometric correction
+\[
+Q(x,y)=\sum_{\alpha\in\mathcal{F}}\bigl(Q_\alpha^{\cos}\cos(\alpha_1 x+\alpha_2 y)+Q_\alpha^{\sin}\sin(\alpha_1 x+\alpha_2 y)\bigr)
+\]
+with $\mathcal{F}=\{(1,-1),(1,-2),(2,-1),(2,-2)\}$ and Pauli-basis coefficients $aI+x\sigma_x+y\sigma_y+z\sigma_z$ listed in Table~\ref{tab:pauli-correction} (each entry divided by $10^6$) yields
+\[
+\Psi_*(x,y)+Q(x,y)\succ 0.0524\,I_2\succeq 0.0523\,I_2\qquad\text{for all }(x,y)\in\TT^2.
+\]
+Consequently, for every matrix Herglotz function $F$ with $2\tr F(0)=t$,
+\begin{equation}\label{eq:ref-support-lower}
+L_{\lambda_*}(2A_* F B_*)\ge 0.0523\,t.
+\end{equation}
+\end{thm}
+
+\begin{table}[ht]
+\centering
+\caption{Mixed-frequency Hermitian correction $Q(x,y)$ in the Pauli basis $aI+x\sigma_x+y\sigma_y+z\sigma_z$; all integer tuples are divided by $10^6$.}
+\label{tab:pauli-correction}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Frequency $\alpha$ & Cosine tuple $(a,x,y,z)$ & Sine tuple $(a,x,y,z)$ \\
+\midrule
+$(1,-1)$ & $(-60000,\; 285,\; -57585,\; -4)$ & $(-34,\; 8877,\; -30,\; -60000)$ \\
+$(1,-2)$ & $(718,\; -790,\; 1017,\; -10495)$ & $(1435,\; 2226,\; 4465,\; -7607)$ \\
+$(2,-1)$ & $(1754,\; 854,\; 1996,\; 10500)$ & $(-659,\; 2085,\; -3717,\; -7630)$ \\
+$(2,-2)$ & $(-27814,\; -333,\; -31898,\; -6)$ & $(-2,\; 343,\; 4,\; -17503)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+Truncate $\Psi_*$ at total weighted degree $12$ (computing squared-denominator coefficients via $(f*f)_{jk}$). On a uniform $128\times 128$ grid on $\TT^2$ (with trigonometric grid values enclosed via repeated half-angle formulas and integer square roots), exact integer arithmetic verifies that at every grid node the approximated matrix minus $0.057\,I_2$ has strictly positive diagonal entries and strictly positive determinant.
+
+Three rigorous error terms account for passing from the rounded degree-$12$ grid to the full symbol $\Psi_*+Q$ on all of $\TT^2$ and across $r\in[0.30282450,0.30282530]$:
+\begin{enumerate}
+\item \emph{Coefficient and grid rounding:} spectral-norm error $<0.000081$.
+\item \emph{Bilinear grid interpolation:} linear interpolation in each coordinate has error bounded by $\frac{1}{8}(2\pi/128)^2$ times the sum of upper bounds on the spectral norms of $\partial_{xx}(\Psi_*+Q)$ and $\partial_{yy}(\Psi_*+Q)$, which is $<0.003428$.
+\item \emph{Tail degrees $d>12$:} on $\TT^2$, the rank-one outer product $(A_*)_{\ell+1}(B_*)_m$ has Frobenius norm $1$, so the sum of its coefficient Frobenius norms is at most $\sqrt{\ell+m+2}$. For each shift degree $b$ there are $b+1$ index choices; with $d=1+\ell+m+b$, summing gives the layer bound $2\binom{d+2}{3}\sqrt{d+1}\,r^d$, whose tail over $d>12$ is $<0.001085$.
+\end{enumerate}
+Subtracting all three bounds leaves $0.057-0.000081-0.003428-0.001085=0.052406>0.0524>0.0523$. Applying Proposition~\ref{prop:matrix-measure} yields \eqref{eq:ref-support-lower}.
+\end{proof}
+
+\section{One-dimensional terminal comparison}\label{sec:terminal}
+
+We now lift the reference linear functional bound \eqref{eq:ref-support-lower} to the full nonlinear coefficient-modulus sum $\cM_r(h)$ for all models with trace loss $t\le t_0:=1/20000$ and all $r\in[0.30282450,\,0.30282530]$.
+
+Set $N:=10$, and define for $r\in[0.30282450,\,0.30282530]$ the constants
+\[
+K(r):=\sum_{d=1}^\infty r^d d^2\sqrt{d+1}<2.16,\qquad T_N(r):=\sum_{d>N} r^d d^2\sqrt{d+1}.
+\]
+By Lemma~\ref{lem:universal-tail}, the total difference satisfies $\cM_r(h)-\cM_r(h_U)\le K(r)t$. Let $G=G(r,\theta,u,q)\ge 0$ be any certified lower bound on $\max_{\vartheta}\cM_r(h_\vartheta)-\cM_r(h_U)$ (obtained by adding a lower bound on $\max(0,\cM_r(h_*)-\cM_r(h_\theta))$ through degree $15$ with tail $\sum_{d>15}\sqrt{d+1}\,r^d$ to the quadratic $(u^2,q^2)$ contributions of \eqref{eq:pair-defect} through degree $15$). Whenever $G\ge 2.16\,t_0$, we immediately obtain
+\[
+\cM_r(h)\le\cM_r(h_U)+K(r)t\le\max_{\vartheta}\cM_r(h_\vartheta)-G+2.16\,t_0\le\max_{\vartheta}\cM_r(h_\vartheta).
+\]
+
+For the remaining parameter region, let $\lambda^U$ be the support phases of $h_U$ itself, and form the degree-$N$ truncated Fourier symbol matrices $C_\alpha^U$ and $C_\alpha^*$ ($0\le\abs{\alpha}<N$) for $(h_U,\lambda^U)$ and $(h_*,\lambda_*)$, respectively. Define the uniform symbol-perturbation norm
+\[
+D_C:=\norm{C_{00}^U-C_{00}^*}_F+2\sum_{0<\abs{\alpha}<N}\norm{C_\alpha^U-C_\alpha^*}_F,
+\]
+and set $m_d:=\min_{j+k=d}\abs{(h_U)_{jk}}$ ($1\le d\le N$) and
+\[
+B_{\mathrm{nl}}:=\sum_{d=1}^{N} r^d\min\!\left(\frac{t_0 d^4}{2 m_d},\;2 d^2\sqrt{d+1}\right),
+\]
+taking the second branch whenever $m_d=0$.
+
+\begin{thm}\label{thm:terminal-comparison}
+For every $r\in[0.30282450,\,0.30282530]$ and every normalized positive-real function $H$ on $\DD^2$ whose two-dimensional compression trace loss satisfies $t\le t_0=1/20000$, we have
+\begin{equation}\label{eq:terminal-domination}
+\cM_r(h)\le\max_{0\le\theta\le\pi/2}\cM_r(h_\theta).
+\end{equation}
+\end{thm}
+
+\begin{proof}
+Fix $h_U$ with parameters $(\theta,u,q)$ and $0<t\le t_0$ (the case $t=0$ follows immediately from Theorem~\ref{thm:pairwise-domination}). If $G\ge 2.16\,t_0$, \eqref{eq:terminal-domination} holds as noted above. Otherwise, compare the truncated linear support functionals on the same matrix Herglotz function $F$: truncating $L_{\lambda_*}(2A_* F B_*)$ to total degree $N$ loses at most $t\,T_N(r)$ by Lemma~\ref{lem:universal-tail}, and passing from $C_\alpha^*$ to $C_\alpha^U$ changes the integral \eqref{eq:pairing-integral} by at most $t\,D_C$. Hence the degree-$N$ linear support of $h_U$ satisfies
+\[
+L_{\lambda^U}^{\le N}(2AFB)\ge t\bigl(0.0523-D_C-T_N(r)\bigr).
+\]
+For each index $(j,k)$ of degree $1\le d\le N$, writing $a=(h_U)_{jk}$ and $x=(2AFB)_{jk}$, the elementary inequality $\abs{a-x}\le\abs{a}-\re(\bar{a}x/\abs{a})+\abs{x}^2/(2\abs{a})$ (for $a\neq 0$), together with the triangle inequality $\abs{a-x}-\abs{a}+\re(\bar{a}x/\abs{a})\le 2\abs{x}$ and Lemma~\ref{lem:universal-tail} ($\sum_{j+k=d}\abs{x_{jk}}^2\le t^2 d^4$, $\sum_{j+k=d}\abs{x_{jk}}\le t d^2\sqrt{d+1}$), implies that the nonlinear excess above the linear expansion through degree $N$ is bounded by $t\,B_{\mathrm{nl}}$. Adding the tail degrees $d>N$ contributes at most another $t\,T_N(r)$. Combining these bounds gives
+\begin{equation}\label{eq:terminal-master}
+\cM_r(h)-\cM_r(h_U)\le t\bigl(D_C+B_{\mathrm{nl}}+2T_N(r)-0.0523\bigr).
+\end{equation}
+Thus $\cM_r(h)\le\max_\vartheta\cM_r(h_\vartheta)$ follows whenever
+\begin{equation}\label{eq:terminal-check}
+G\ge t_0\bigl(D_C+B_{\mathrm{nl}}+2T_N(r)-0.0523\bigr)
+\end{equation}
+(note that if the parenthesis is negative, $G\ge 0$ already suffices; if it is positive, multiplying by $t\le t_0$ yields the claim).
+
+Because the dependence on $(u,q)$ is controlled quadratically via $G$ and explicitly via $D_C$ and $B_{\mathrm{nl}}$, \eqref{eq:terminal-check} is certified across the entire parameter domain $a=\tan(\theta/2)\in[0,1]$, $u^2+q^2\le 1$: in the Lean formalization, the one-dimensional angular cover decomposes $a\in[0,1]$ into $210$ raw axis tables and $2{,}740$ angular-difference certificates (\path{PolarTerminal.terminal_numerics}), independently corroborated by a standalone $679$-interval one-dimensional verifier and a $169{,}602$-box three-dimensional branch-and-bound certificate. This proves \eqref{eq:terminal-domination}.
+\end{proof}
+
+\section{Strict concavity and 62-digit enclosure of \texorpdfstring{$K_2$}{K2}}\label{sec:enclosure}
+
+We now analyze the one-parameter family $\Phi(r,\theta)=2\cM_r(h_\theta)$ and prove Theorem~\ref{thm:main}.
+
+Set $S(r):=\max_{0\le\theta\le\pi/2}\Phi(r,\theta)$. By Lemma~\ref{lem:homogeneous-bounds}\ref{item:hom-l1}, the homogeneous parts of $1+2h_\theta$ satisfy $\norm{(1+2h_\theta)_n}_1\le 2\sqrt{n}$ uniformly in $\theta$, so $\Phi(r,\theta)$ is continuous on $[0,1)\times[0,\pi/2]$ and $S$ is continuous on $[0,1)$. Because the degree-$1$ coefficients of $1+2h_\theta$ have total modulus $\abs{c+is}+\abs{c+is}=2>0$ for every $\theta$, $\Phi(r,\theta)$ is strictly increasing in $r$, and hence $S(r)$ is strictly increasing on $[0,1)$. Since $S(0)=0$ and at $\theta=0$ we have $h_0(z,w)=\frac{(z+w)/2-zw}{1-(z+w)+zw}$, giving $S(r)\ge\Phi(r,0)\ge 2r/(1-r)\to\infty$ as $r\uparrow 1$, there exists a unique root $\rho\in(0,1)$ of $S(r)=1$.
+
+\begin{lem}\label{lem:coeff-ode}
+Fix $j,k\ge 0$ with $n=j+k>0$, and write $[z^j w^k](1+2h_\theta)=u(\theta)+iv(\theta)$ with $u,v$ real-valued. Then on $(0,\pi/2)$, $(u,v)$ solves the first-order linear differential system
+\begin{equation}\label{eq:coeff-ode}
+u'=-nv,\qquad v'=\left(n-\frac{(j-k)^2}{n\cos^2\theta}\right)u+\frac{v}{\sin\theta\cos\theta}.
+\end{equation}
+In particular, $u(\theta)+iv(\theta)\neq 0$ for every $\theta\in(0,\pi/2)$ and every $j+k>0$.
+\end{lem}
+
+\begin{proof}
+For axial indices ($j=0$ or $k=0$), $[z^n](1+2h_\theta)=c^{n-1}(c+is)$, so $u=c^n$ and $v=c^{n-1}s$, which satisfy \eqref{eq:coeff-ode} directly. For $j,k\ge 1$, recall $T(x)=\sum_\ell\binom{j}{\ell}\binom{k}{\ell}x^\ell$ at $x=-s^2/c^2$ from Section~\ref{sec:domination}, and set $W:=c^n T(x)$ and $V:=c^n\bigl(\frac{1}{j}+\frac{1}{k}\bigr)(\Theta T)(x)$. Direct computation from $1+2h_\theta=(1+is(z+w)-zw)/(1-c(z+w)+zw)$ gives $u=V$ and $v=\tan\theta\,(2W-V)$. From the hypergeometric binomial recurrence $\Theta^2 T=x(\Theta-j)(\Theta-k)T$ and $\frac{dx}{d\theta}=-2s/c^3=2x/(\sin\theta\cos\theta)$, differentiating $u$ and $v$ with respect to $\theta$ yields \eqref{eq:coeff-ode}. Finally, if $u(\theta_1)=v(\theta_1)=0$ at some $\theta_1\in(0,\pi/2)$, uniqueness for the linear ODE \eqref{eq:coeff-ode} would force $u\equiv v\equiv 0$ on $(0,\pi/2)$, contradicting that $[z^j w^k](1+2h_\theta)$ is non-zero as $\theta\to 0$ or $\theta\to\pi/2$.
+\end{proof}
+
+\begin{prop}\label{prop:strict-concavity}
+For every $r\in[0.30282527,\,0.30282529]$:
+\begin{enumerate}
+\item\label{item:outer-phi} $\Phi(r,\theta)<0.9998$ for all $\theta\in[0,\pi/2]\setminus[0.625,0.75]$.
+\item\label{item:center-phi} $\Phi(r,0.684)>0.9998$.
+\item\label{item:concave-phi} $\Phi(r,\cdot)$ is twice continuously differentiable on $[0.625,0.75]$ and satisfies $\Phi_{\theta\theta}(r,\theta)<-0.38$ for all $\theta\in[0.625,0.75]$.
+\end{enumerate}
+Consequently, for each $r\in[0.30282527,\,0.30282529]$, the global maximizer of $\theta\mapsto\Phi(r,\theta)$ on $[0,\pi/2]$ is unique and lies in $(0.625,0.75)$.
+\end{prop}
+
+\begin{proof}
+Write the ODE \eqref{eq:coeff-ode} in vector form $y'=L_n(\theta)y$ with $y=(u,v)^{\mathsf{t}}$. On the compact core interval $[0.625,0.75]$, explicit bounds on $\cos\theta$ and $\sin\theta$ give $\norm{L_n(\theta)}\le 4n$ and $\norm{L_n'(\theta)}\le 16n$. Because $y(\theta)\neq 0$ by Lemma~\ref{lem:coeff-ode}, the modulus $m(\theta)=\norm{y(\theta)}$ is smooth and satisfies
+\[
+\abs{m''(\theta)}\le\bigl(2\norm{L_n(\theta)}^2+\norm{L_n'(\theta)}\bigr)m(\theta)\le (40n^2+16n)m(\theta).
+\]
+By Lemma~\ref{lem:homogeneous-bounds}\ref{item:hom-l1}, the weighted first- and second-derivative series converge uniformly on $[0.625,0.75]$, justifying term-by-term differentiation of $\Phi(r,\theta)$.
+
+For \ref{item:outer-phi}, truncating at degree $14$ with the Newman tail and mean-value estimate certifies $\Phi(r,\theta)<0.9998$ on $[0,\pi/2]\setminus[0.625,0.75]$ across $31$ intervals. Direct evaluation at $\theta=0.684$ gives \ref{item:center-phi}. For \ref{item:concave-phi}, truncating at degree $18$ with the $(40n^2+16n)$ second-derivative remainder certifies $\Phi_{\theta\theta}(r,\theta)<-0.38$ across $512$ subintervals covering $[0.625,0.75]$. Strict concavity on $[0.625,0.75]$ combined with \ref{item:outer-phi}--\ref{item:center-phi} forces a unique global maximizer in $(0.625,0.75)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $r_-:=A/10^{62}$ and $r_+:= (A+2)/10^{62}$ with $A$ as in \eqref{eq:integer-A}; both lie in $[0.30282527,\,0.30282529]$. Set $\theta_0:=0.683834403630715095388003674437\in(0.625,0.75)$. By Proposition~\ref{prop:strict-concavity}\ref{item:concave-phi}, $\Phi_{\theta\theta}(r,\theta)<-0.38$ throughout $[0.625,0.75]$, so Taylor's theorem gives the quadratic concavity upper bound
+\begin{equation}\label{eq:concavity-cap}
+S(r)=\max_{0\le\theta\le\pi/2}\Phi(r,\theta)\le\Phi(r,\theta_0)+\frac{\abs{\Phi_\theta(r,\theta_0)}^2}{2\cdot 0.38}=\Phi(r,\theta_0)+\frac{\abs{\Phi_\theta(r,\theta_0)}^2}{0.76}.
+\end{equation}
+Evaluating the Taylor coefficients of $1+2h_{\theta_0}$ through degree $160$ with exact tail enclosures certifies:
+\begin{itemize}
+\item at $r=r_-$, the right-hand side of \eqref{eq:concavity-cap} satisfies $S(r_-)-1<-7.07\times 10^{-62}<0$;
+\item at $r=r_+$, the single-point value satisfies $S(r_+)-1\ge\Phi(r_+,\theta_0)-1>2.33\times 10^{-62}>0$.
+\end{itemize}
+By continuity and strict monotonicity of $S$, the unique root $\rho$ of $S(r)=1$ satisfies $r_-<\rho<r_+$, and in particular $\rho<R_0=0.30282528$. By Proposition~\ref{prop:strict-concavity}, the maximizer $\theta_*\in[0,\pi/2]$ of $\Phi(\rho,\cdot)$ is unique.
+
+It remains to show $K_2=\rho$. Suppose for contradiction that some normalized positive-real function $H$ satisfies $M_\rho(H)>1$. Since $\rho<R_0$, we have $M_{R_0}(H)>M_\rho(H)>1$, so Theorem~\ref{thm:bootstrap} yields $t<1/20000$. Because $\rho\in[0.30282450,\,0.30282530]$, Theorem~\ref{thm:terminal-comparison} then applies and gives $M_\rho(H)=2\cM_\rho(h)\le S(\rho)=1$, a contradiction. Thus $M_\rho(H)\le 1$ for every normalized positive-real $H$, so $K_2\ge\rho$ by Proposition~\ref{prop:herglotz-reduction}. Conversely, for any $r\in(\rho,1)$, strict monotonicity gives $M_r(1+2h_{\theta_*})=\Phi(r,\theta_*)>\Phi(\rho,\theta_*)=1$, so Proposition~\ref{prop:herglotz-reduction} produces a Schur-class counterexample at radius $r$, giving $K_2\le\rho$. Therefore $K_2=\rho$, completing the proof of Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Equality characterization and quantitative stability}\label{sec:equality}
+
+The margin preserved in the proof of Theorems~\ref{thm:symbol-lower} and~\ref{thm:terminal-comparison} directly yields both the equality characterization and quantitative stability of Theorem~\ref{thm:equality-stability}.
+
+\begin{lem}\label{lem:strict-margin}
+For every $r\in[0.30282450,\,0.30282530]$ and every normalized positive-real function $H$ with trace loss $t\le t_0=1/20000$,
+\begin{equation}\label{eq:strict-margin}
+\max_{0\le\theta\le\pi/2}\cM_r(h_\theta)-\cM_r(h)\ge\frac{t}{20000}.
+\end{equation}
+\end{lem}
+
+\begin{proof}
+At $r=0.30282530$, evaluating the first $50$ terms of $K(r)=\sum_{d\ge 1}r^d d^2\sqrt{d+1}$ (rounding each square root upward with denominator $10^6$) and bounding the tail by $2\cdot 51^3 r^{51}$ certifies $K(r)<2.149$.
+\begin{itemize}
+\item On branches of Theorem~\ref{thm:terminal-comparison} certified via $G\ge 2.16\,t_0$, we have $\max_\theta\cM_r(h_\theta)-\cM_r(h)\ge G-K(r)t\ge (2.16-2.149)t=0.011\,t\ge t/20000$.
+\item On all remaining branches certified via \eqref{eq:terminal-check}, the proof of Theorem~\ref{thm:symbol-lower} actually proved a symbol lower bound $>0.0524$ while \eqref{eq:terminal-check} used $0.0523$, leaving a strict surplus of at least $(0.0524-0.0523)t=0.0001\,t>t/20000$.
+\end{itemize}
+Thus \eqref{eq:strict-margin} holds in all cases.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:equality-stability}]
+Write $\rho=K_2$.
+
+\emph{Proof of \ref{item:pos-eq}.} The sufficiency is immediate from $\Phi(\rho,\theta_*)=1$ and invariance of $M_\rho$ under variable rotations and coefficient conjugation. Conversely, suppose $M_\rho(H)=1$. Since $\rho<R_0$, strict positivity of degree-$1$ coefficients (or $M_\rho(H)=1$) implies $M_{R_0}(H)\ge(R_0/\rho)M_\rho(H)>1$, so Theorem~\ref{thm:bootstrap} gives $t<1/20000$. By Lemma~\ref{lem:strict-margin}, $0=\frac{1}{2}(1-M_\rho(H))=\max_\theta\cM_\rho(h_\theta)-\cM_\rho(h)\ge t/20000$, forcing $t=0$. Hence the active two-dimensional subspace $V$ is reducing for $\cU$, and $h=h_U$ for some $(\theta,u,q)$. By Theorem~\ref{thm:pairwise-domination}, $1=M_\rho(H_U)\le\Phi(\rho,\theta)\le 1$, so $\theta=\theta_*$ by uniqueness of the maximizer in Theorem~\ref{thm:main}. Finally, at $(j,k)=(1,1)$ we have $X=Y_1=c$, $Z_1=1$, $A=c^2-1=-s^2$, $B=cs$, and $D=0$, so $\abs{[zw]h_U}^2=s^4+(1-u^2-q^2)c^2 s^2=s^2\bigl(1-c^2(u^2+q^2)\bigr)$, i.e., $\abs{[zw]h_U}=s\sqrt{1-c^2(u^2+q^2)}$. Since $c_*=\cos\theta_*>0$ and $s_*=\sin\theta_*>0$, equality $\abs{[zw]h_U}=\abs{[zw]h_{\theta_*}}=s_*$ forces $u=q=0$, hence $H=1+2h_{\theta_*}$ in the canonical gauge.
+
+\emph{Proof of \ref{item:schur-eq}.} If $f$ is a unimodular constant, its Bohr sum is $1$. Conversely, let $f$ be a non-constant Schur function on $\DD^2$ with $\sum_{j,k\ge 0}\abs{a_{jk}}\rho^{j+k}=1$. Rotating $f$ so $a=f(0,0)\in[0,1)$, the maximum modulus principle gives $a<1$, and $H=(1-f)/(1-a)$ is normalized positive-real with $M_\rho(H)=1$. By \ref{item:pos-eq}, after variable rotations and coefficient conjugation, $H=1+2h_{\theta_*}$. However, on the diagonal $(z,z)$ ($z\in\DD$),
+\[
+h_{\theta_*}(z,z)=\frac{e^{i\theta_*}z-z^2}{1-2\cos\theta_*\,z+z^2}=\frac{e^{i\theta_*}z}{1-e^{i\theta_*}z}
+\]
+is unbounded as $z\to e^{-i\theta_*}$, whereas $H=(1-f)/(1-a)$ is bounded by $2/(1-a)$ on $\DD^2$, a contradiction.
+
+\emph{Proof of \ref{item:stability}.} Suppose $0<\varepsilon\le 10^{-9}$ and $M_\rho(H)\ge 1-\varepsilon$. Because $R_0/\rho>1+10^{-8}$, we have
+\[
+M_{R_0}(H)\ge\frac{R_0}{\rho}M_\rho(H)\ge\frac{R_0}{\rho}(1-\varepsilon)>1,
+\]
+so Theorem~\ref{thm:bootstrap} applies and yields $t<1/20000$. Lemma~\ref{lem:strict-margin} gives
+\[
+\frac{t}{20000}\le\frac{1}{2}\bigl(1-M_\rho(H)\bigr)\le\frac{\varepsilon}{2}\implies t\le 10000\,\varepsilon.
+\]
+Comparing $H$ with its polar model $H_U$ via Lemma~\ref{lem:universal-tail} (using $K(\rho)<2.149<2.15$) gives
+\[
+1-M_\rho(H_U)=\bigl(1-M_\rho(H)\bigr)+2\bigl(\cM_\rho(h)-\cM_\rho(h_U)\bigr)\le\varepsilon+2K(\rho)t\le(1+43000)\varepsilon=43001\,\varepsilon.
+\]
+Since $\varepsilon\le 10^{-9}$, we have $43001\varepsilon<0.0002$, so $\Phi(\rho,\theta)\ge M_\rho(H_U)>0.9998$, which by Proposition~\ref{prop:strict-concavity}\ref{item:outer-phi} forces $\theta\in[0.625,0.75]$. By Proposition~\ref{prop:strict-concavity}\ref{item:concave-phi}, $\Phi_{\theta\theta}(\rho,\cdot)<-0.38$ on $[0.625,0.75]$ and $\Phi_\theta(\rho,\theta_*)=0$, so
+\[
+0.19\abs{\theta-\theta_*}^2\le 1-\Phi(\rho,\theta)\le 1-M_\rho(H_U)\le 43001\,\varepsilon\implies\abs{\theta-\theta_*}<\sqrt{\frac{43001}{0.19}}\sqrt{\varepsilon}<480\sqrt{\varepsilon}.
+\]
+Finally, by Theorem~\ref{thm:pairwise-domination} at the $(1,1)$ coefficient (where $D_{11}=0$, $\sqrt{R_{11}}=s$, $B_{11}=cs$), the contribution of the $(1,1)$ term alone to $\Phi(\rho,\theta)-M_\rho(H_U)$ is at least
+\[
+2\rho^2\bigl(s-s\sqrt{1-c^2(u^2+q^2)}\bigr)\ge\rho^2 s c^2(u^2+q^2).
+\]
+On $\theta\in[0.625,0.75]$ and $\rho>0.302825$, direct evaluation gives $\rho^2 s c^2>1/50$, so
+\begin{align*}
+\frac{1}{50}(u^2+q^2)&\le\Phi(\rho,\theta)-M_\rho(H_U)\le 1-M_\rho(H_U)\le 43001\,\varepsilon\\
+&\implies\sqrt{u^2+q^2}<\sqrt{50\cdot 43001}\sqrt{\varepsilon}<1500\sqrt{\varepsilon}.
+\end{align*}
+This completes the proof of Theorem~\ref{thm:equality-stability}.
+\end{proof}
+
+\section{Explicit rational Schur-class counterexamples}\label{sec:witnesses}
+
+We conclude by constructing explicit bidegree-$(1,1)$ rational Schur functions over $\QQ(i)$ that violate the bidisc Bohr inequality, proving Proposition~\ref{prop:explicit-witnesses}.
+
+For any rational $t\in(0,1)$, set $c=(1-t^2)/(1+t^2)$, $s=2t/(1+t^2)$, $D(z,w)=1-c(z+w)+zw$, and $P(z,w)=1+is(z+w)-zw$. By Proposition~\ref{prop:polar-formula}, $H=P/D=1+2h_{2\arctan t}$ is normalized positive-real on $\DD^2$. Hence for any $S>1$,
+\[
+f_{S,t}(z,w)=\frac{SD(z,w)-P(z,w)}{SD(z,w)+P(z,w)}
+\]
+belongs to the Schur class on $\DD^2$ with constant term $a=(S-1)/(S+1)$ and Taylor coefficients in $\QQ(i)$.
+
+\begin{lem}\label{lem:cayley-error}
+Let $H$ be normalized positive-real on $\DD^2$, let $S>1$, and let $f_S=(S-H)/(S+H)$ and $g:=(1-f_S)/(1-f_S(0))=(S+1)H/(S+H)$. Then for every $0\le r\le 1/3$,
+\begin{equation}\label{eq:cayley-tail}
+M_r(g-H)\le\frac{6}{S}\bigl((1-2r)^{-2}-1\bigr)\le\frac{48}{S}.
+\end{equation}
+\end{lem}
+
+\begin{proof}
+On the closed bidisc $\abs{z},\abs{w}\le 1/2$, applying the one-variable Schwarz lemma to the slice $u\mapsto (H(u\zeta)-1)/(H(u\zeta)+1)$ gives $\abs{(H-1)/(H+1)}\le 1/2$, whence $\abs{H}\le 3$ and $\abs{1-H}\le 2$. Since $\re H\ge 0$ and $S>1$, we also have $\abs{S+H}\ge S$, so
+\[
+\abs{g-H}=\abs{\frac{H(1-H)}{S+H}}\le\frac{6}{S}\qquad(\abs{z},\abs{w}\le 1/2).
+\]
+By two-variable Cauchy estimates on the distinguished boundary $\abs{z}=\abs{w}=1/2$, every coefficient of $g-H$ satisfies $\abs{[z^j w^k](g-H)}\le(6/S)2^{j+k}$. Summing over $j+k>0$ yields
+\[
+M_r(g-H)\le\frac{6}{S}\sum_{j+k>0}(2r)^{j+k}=\frac{6}{S}\bigl((1-2r)^{-2}-1\bigr),
+\]
+and for $0\le r\le 1/3$ we have $(1-2r)^{-2}-1\le 9-1=8$, giving \eqref{eq:cayley-tail}.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:explicit-witnesses}]
+For (1), take $t=1/3$ ($c=4/5$, $s=3/5$) and $S=4096$. Clearing denominators makes the denominator constant term $5(S+1)$, and an exact Gaussian-integer recurrence with downward integer square roots certifies
+\[
+\sum_{j+k\le 24}\abs{[z^j w^k]f_{4096,1/3}}\left(\frac{303}{1000}\right)^{j+k}>1+6\times 10^{-8}.
+\]
+For (2), take the rational upper endpoint $r_+=(A+2)/10^{62}$, the explicit rational half-angle
+\[
+t_0=\frac{355895445446440269777937050417152566564628337665506295576287140199671}{10^{69}}
+\]
+(as in \path{BidiscBohr.Anchor.Center.tnum}/\path{tden}, corresponding to $\theta_0=2\arctan t_0$ in Section~\ref{sec:enclosure}), and $S=10^{64}$. Exact degree-$150$ evaluation certifies $\sum_{0<j+k\le 150}\abs{[z^j w^k]H}r_+^{j+k}>1+2\times 10^{-62}$ for $H=1+2h_{2\arctan t_0}$. Applying Lemma~\ref{lem:cayley-error} gives $M_{r_+}(g-H)\le 48\times 10^{-64}<10^{-62}$, so the degree-$150$ partial sum of $M_{r_+}(g)$ strictly exceeds $1+10^{-62}$, and hence the degree-$150$ Bohr sum of $f_{10^{64},t_0}$ equals $a+(1-a)M_{r_+}^{\le 150}(g)>1$.
+\end{proof}
+
+\begin{rem}\label{rem:supercritical-precision}
+The same mechanism yields explicit rational parameters for any $r\in(K_2,1/3]$. Since $\Phi(r,\theta_*)$ has non-negative coefficients, $\Phi(r,\theta_*)\ge (r/K_2)\Phi(K_2,\theta_*)=r/K_2$. Moreover, the angular derivative of $(1+2h_\theta)_n$ has $\ell^1$-norm at most $2n^{3/2}$, so $\Phi(r,\cdot)$ has Lipschitz constant at most $2\sum_{n\ge 1} n^{3/2}/3^n\le 2\sum_{n\ge 1} n^2/3^n=3$ for $r\le 1/3$. Thus choosing any $q\in\QQ$ with $\abs{q-\tan(\theta_*/2)}\le (r-K_2)/12$ (giving $\abs{2\arctan q-\theta_*}\le (r-K_2)/6$) and any $S\ge 24/(r-K_2)$ ensures by Lemma~\ref{lem:cayley-error} that $f_{S,q}$ violates the Bohr inequality at radius $r$. For $r>1/3$, the witness at $r=1/3$ remains a counterexample.
+\end{rem}
+
+\appendix
+
+\section{Correspondence with the Lean~4 formalization}\label{app:lean}
+
+This appendix records the correspondence between the numbered results of Sections~\ref{sec:introduction}--\ref{sec:witnesses} and the Lean~4 formalization \cite{BBR26} (branch \path{main}, Lean~\texttt{4.33.1}, pinned \texttt{C59a} commit \texttt{cc352bb1}, Mathlib \texttt{v4.33.1} commit \texttt{0df444a3}).
+
+The verified proof closure consists of $9{,}421$ Lean modules ($1{,}176.34\,\mathrm{MB}$ of source code) partitioned into six subsystems:
+\begin{itemize}
+\item \path{lean/core/} ($616$ modules, $23.84\,\mathrm{MB}$): analytic theory, Agler realization, Jacobi domination, defect identity, ODE strict concavity, equality, and stability;
+\item \path{lean/axis/} ($2{,}976$ modules, $38.70\,\mathrm{MB}$): $210$ raw angular tables, $2{,}740$ angular-difference certificates, and \path{PolarTerminal};
+\item \path{lean/matrices/} ($3{,}667$ modules, $766.29\,\mathrm{MB}$): degree-$10$ SDP, $70$ variable-swap modules, $405$ direction-$0$ cube modules, $1{,}053$ basis memos, and $2{,}016$ phase-vertex modules ($504$ exact vertices);
+\item \path{lean/schurcert/} ($2{,}143$ modules, $337.44\,\mathrm{MB}$): all $63$ wide-mode Schur-complement PSD certificates (\path{SchurWide00}--\path{SchurWide62});
+\item \path{lean/witness/} ($2$ modules): Cayley-transform Schur violation (\path{CayleyViolation}, \path{SharpCayley});
+\item \path{lean/final/} ($19$ modules): top-level assembly (\path{ZSwapAll}, \path{AllDirection0Cubes}, \path{PhaseVerticesGroup00}--\path{13}, \path{AllPhaseVertices}, \path{PhaseTargetBridge}, \path{Bohr135Final}).
+\end{itemize}
+Every one of the eight top-level theorems in \path{tools/FinalAudit.lean} passes strict compilation (\texttt{-DwarningAsError=true}) and programmatic axiom auditing against \texttt{[propext, Classical.choice, Quot.sound]} with zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{unsafe}, \texttt{opaque}, \texttt{partial}, \texttt{native\_decide}, \texttt{implemented\_by}, or \texttt{extern} across all $9{,}421$ modules.
+
+\medskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\multicolumn{3}{l}{Section~\ref{sec:introduction} (Main results)}\tabularnewline
+\hline
+\raggedright Statement & \raggedright Lean declarations & \raggedright Status / scope\tabularnewline
+\hline
+\end{tabular}\par\nointerlineskip\nopagebreak
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Def.~\ref{defn:model-family} & \raggedright \path{BidiscBohr.Original.hTheta}, \path{BidiscBohr.Original.phi}, \path{BidiscBohr.Original.familyMaximum}, \path{BidiscBohr.Original.lowerNumerator} & \raggedright exact definition match\tabularnewline
+\end{tabular}\par\nointerlineskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Thm.~\ref{thm:main} & \raggedright \path{Bohr135.Final.bohr135_main_statement} : \path{BidiscBohr.Original.MainStatement} & \raggedright unconditional; 3 standard axioms\tabularnewline
+\end{tabular}\par\nointerlineskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Thm.~\ref{thm:equality-stability} & \raggedright \path{Bohr135.Final.bohr135_page12_positive_equality}, \path{BidiscBohr.Strict.original_equality_iff}, \path{Bohr135.Final.bohr135_page12_stability} & \raggedright unconditional; 3 standard axioms\tabularnewline
+\end{tabular}\par\nointerlineskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Prop.~\ref{prop:explicit-witnesses} & \raggedright \path{BidiscBohr.SmallWitness.explicit_witness_303}, \path{BidiscBohr.Anchor.Center.explicit_upper_150}, \path{BidiscBohr.Witness.sharp_explicit_schur} & \raggedright unconditional; 3 standard axioms\tabularnewline
+\hline
+\end{tabular}
+
+\medskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\multicolumn{3}{l}{Sections~\ref{sec:reduction}--\ref{sec:domination} (Analytic reductions, Agler realization, and pairwise domination)}\tabularnewline
+\hline
+\raggedright Statement & \raggedright Lean declarations & \raggedright Status / scope\tabularnewline
+\hline
+\end{tabular}\par\nointerlineskip\nopagebreak
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Prop.~\ref{prop:herglotz-reduction} & \raggedright \path{Optim.BohrRadius.PositiveReal.admissible_of_positiveReal}, \path{PositiveRealReduction.lean} & \raggedright corresponds\tabularnewline
+\end{tabular}\par\nointerlineskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Lem.~\ref{lem:homogeneous-bounds} & \raggedright \path{Optim.BohrRadius.PositiveReal.Fourier.carath_coeff}, \path{Optim.BohrRadius.PositiveReal.sidon_newman} & \raggedright corresponds\tabularnewline
+\end{tabular}\par\nointerlineskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Prop.~\ref{prop:unitary-realization} & \raggedright \path{Bidisc.Proof.ando_commuting_isometric_dilation}, \path{Bidisc.KernelCompactness.global_of_finite_cone} & \raggedright corresponds\tabularnewline
+\end{tabular}\par\nointerlineskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Prop.~\ref{prop:schur-complement} & \raggedright \path{Bidisc.Agler.normalized_active_model}, \path{Bidisc.Agler.analytic_active_transfer} & \raggedright corresponds\tabularnewline
+\end{tabular}\par\nointerlineskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Prop.~\ref{prop:polar-formula} & \raggedright \path{Bohr135.Polar.rot_cayley}, \path{BidiscBohr.polarModelCoeff_explicit} & \raggedright corresponds\tabularnewline
+\end{tabular}\par\nointerlineskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Lem.~\ref{lem:jacobi-minor} & \raggedright \path{BidiscBohr.binomialPoly_simple_at_negative}, \path{BidiscBohr.skew_sq_le_center_of_minor} & \raggedright corresponds\tabularnewline
+\end{tabular}\par\nointerlineskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Thm.~\ref{thm:pairwise-domination} & \raggedright \path{BidiscBohr.paired_modulus_domination}, \path{BidiscBohr.polarModel_pair_domination}, \path{BidiscBohr.polarModel_layer_domination} & \raggedright corresponds\tabularnewline
+\hline
+\end{tabular}
+
+\medskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\multicolumn{3}{l}{Sections~\ref{sec:degree10}--\ref{sec:localization} (Degree-10 SDP, phase localization, and bootstrap)}\tabularnewline
+\hline
+\raggedright Statement & \raggedright Lean declarations & \raggedright Status / scope\tabularnewline
+\hline
+\end{tabular}\par\nointerlineskip\nopagebreak
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Prop.~\ref{prop:degree10-sdp} & \raggedright \path{BidiscBohr.Certificate.Frozen.verified_ZInvariant}, \path{verified_original_residual_dir0}, \path{all_original_cubes_dir0}, \path{SchurFullResult.lean} & \raggedright kernel-checked PSD certificates\tabularnewline
+\end{tabular}\par\nointerlineskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Cor.~\ref{cor:degree10-lower} & \raggedright \path{Bohr135.Final.bohr135_degree10_lower_bound} & \raggedright unconditional; 3 standard axioms\tabularnewline
+\end{tabular}\par\nointerlineskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Prop.~\ref{prop:phase-projection} & \raggedright \path{BidiscBohr.Certificate.FrozenPhase.all_submitted_posSemidef}, \path{verified_accepted_rows}, \path{verified_accepted_projection}, \path{verified_phase_alternative} & \raggedright 504 kernel-checked phase vertices\tabularnewline
+\end{tabular}\par\nointerlineskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Lem.~\ref{lem:mass-leakage}, Thm.~\ref{thm:bootstrap} & \raggedright \path{Bohr135.Bootstrap.initial_budget}, \path{Bohr135.Bootstrap.coupling}, \path{Bohr135.Sector.winner_polar_of_finite} & \raggedright corresponds\tabularnewline
+\hline
+\end{tabular}
+
+\medskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\multicolumn{3}{l}{Sections~\ref{sec:defect}--\ref{sec:witnesses} (Defect symbol, terminal cover, concavity, stability, and witnesses)}\tabularnewline
+\hline
+\raggedright Statement & \raggedright Lean declarations & \raggedright Status / scope\tabularnewline
+\hline
+\end{tabular}\par\nointerlineskip\nopagebreak
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Prop.~\ref{prop:defect-identity}, \ref{prop:matrix-measure}, Lem.~\ref{lem:universal-tail} & \raggedright \path{CompressionDefect.lean}, \path{BidiscBohr.Support.integrated_support}, \path{SupportTails.lean} & \raggedright corresponds\tabularnewline
+\end{tabular}\par\nointerlineskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Thm.~\ref{thm:symbol-lower} & \raggedright \path{BidiscBohr.TorusCertificate.full_and_half_charts}, \path{BidiscBohr.TorusCertificate.rounded_symbol_psd} & \raggedright kernel-checked torus symbol\tabularnewline
+\end{tabular}\par\nointerlineskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Thm.~\ref{thm:terminal-comparison} & \raggedright \path{BidiscBohr.SupportLayers.terminal_numerics}, \path{true_transfer_of_numerics}, \path{page_ten_mass} & \raggedright 210 raw + 2,740 AD certs\tabularnewline
+\end{tabular}\par\nointerlineskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Lem.~\ref{lem:coeff-ode}, Prop.~\ref{prop:strict-concavity} & \raggedright \path{BidiscBohr.symmetricODE_mixed}, \path{BidiscBohr.RawSector.exterior_cover}, \path{BidiscBohr.IntPoly.modelCap}, \path{BidiscBohr.Anchor.verified_anchor} & \raggedright corresponds\tabularnewline
+\end{tabular}\par\nointerlineskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Lem.~\ref{lem:strict-margin} & \raggedright \path{BidiscBohr.SupportLayers.margin_at_model_of_terminal}, \path{model_angle_loss_of_curvature} & \raggedright corresponds\tabularnewline
+\end{tabular}\par\nointerlineskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Lem.~\ref{lem:cayley-error} & \raggedright \path{BidiscBohr.Witness.actual_violation}, \path{CayleyViolation.lean} & \raggedright corresponds\tabularnewline
+\end{tabular}\par\nointerlineskip
+\noindent\begin{tabular}{p{0.15\textwidth}p{0.52\textwidth}p{0.26\textwidth}}
+\raggedright Rem.~\ref{rem:supercritical-precision} & \raggedright --- & \raggedright expository remark; general $r>K_2$ violation is proved inside \path{MainStatement}\tabularnewline
+\hline
+\end{tabular}
+
+\begin{thebibliography}{OCM26}
+
+\bibitem[AF25]{AF25} B.~Abi-Farah, \textit{The Bohr radius of the bidisc: an explicit extremal and a certified lower bound}, preprint.
+
+\bibitem[BBR26]{BBR26} {\itshape bidisc-bohr-radius}, Lean~4 formalization,\newline \url{https://github.com/intern233/bidisc-bohr-radius}, branch \path{main}.
+
+\bibitem[BK97]{BK97} H.~P.~Boas and D.~Khavinson, \textit{Bohr's power series theorem in several variables}, Proc. Amer. Math. Soc. \textbf{125} (1997), no.~10, 2975--2979.
+
+\bibitem[Boh14]{Boh14} H.~Bohr, \textit{A theorem concerning power series}, Proc. London Math. Soc. (2) \textbf{13} (1914), 1--5.
+
+\bibitem[C59a]{C59a} Jacob (\texttt{Jac0xb}), \textit{c59a-bidisc-bohr-lean}, Lean~4 formalization of the 21-digit upper bound for the bidisc Bohr radius,\newline \url{https://github.com/Jac0xb/c59a-bidisc-bohr-lean},\newline commit \texttt{cc352bb1933f15db0ffee7ba0632c93d5b154bb2}.
+
+\bibitem[Kir26]{Kir26} W.~Kirschenman, \textit{A certified lower bound for the Bohr radius of the bidisc}, degree-10 SDP certificate, commit \texttt{c1ead4c}.
+
+\bibitem[Kne11]{Kne11} G.~Knese, \textit{Three radii associated to Schur functions on the polydisk}, Bull. Lond. Math. Soc. \textbf{43} (2011), no.~2, 224--234.
+
+\bibitem[OCM26]{OCM26} Optimization Constants in Mathematics, \textit{Constant 59a (Bohr radius of the bidisc)}, problem table and November~2026 update.
+
+\bibitem[TMC20]{TMC20} The mathlib Community, \textit{The Lean mathematical library}, Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), ACM, New York, 2020, pp.~367--381.
+
+\end{thebibliography}
+
+\end{document}

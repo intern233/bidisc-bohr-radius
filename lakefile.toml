@@ -1,0 +1,12 @@
+name = "bidisc_bohr_radius"
+version = "0.1.0"
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "c59a"
+git = "https://github.com/Jac0xb/c59a-bidisc-bohr-lean.git"
+rev = "cc352bb1933f15db0ffee7ba0632c93d5b154bb2"
