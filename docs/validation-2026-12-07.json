@@ -1,0 +1,78 @@
+{
+  "verified_at_utc": "2026-12-07T15:18:54.641724+00:00",
+  "git_head": "9b6eca683d4289d10f9cb8edb796e0509b18fe66",
+  "toolchain": "leanprover/lean4:v4.33.1",
+  "lean_version": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "c59a_rev": "cc352bb1933f15db0ffee7ba0632c93d5b154bb2",
+  "mathlib_rev": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "status": "passed",
+  "exit_code": 0,
+  "source_integrity": {
+    "module_count": 9421,
+    "total_bytes": 1233479961,
+    "acyclic": true,
+    "forbidden_token_hits": {
+      "sorry": 0,
+      "admit": 0,
+      "axiom": 0,
+      "unsafe": 0,
+      "opaque": 0,
+      "partial": 0,
+      "native_decide": 0,
+      "implemented_by": 0,
+      "extern": 0
+    }
+  },
+  "full_build": null,
+  "final_audit": {
+    "exit_code": 0,
+    "elapsed_seconds": 6.1,
+    "recompiled_entrypoints": [
+      "lean/final/Bohr135Final.lean",
+      "lean/witness/SharpCayley.lean"
+    ],
+    "audited_theorems": {
+      "Bohr135.Final.bohr135_main_statement": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Bohr135.Final.bohr135_degree10_lower_bound": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Bohr135.Final.bohr135_page12_positive_equality": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Bohr135.Final.bohr135_page12_stability": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "BidiscBohr.Strict.original_equality_iff": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "BidiscBohr.SmallWitness.explicit_witness_303": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "BidiscBohr.Anchor.Center.explicit_upper_150": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "BidiscBohr.Witness.sharp_explicit_schur": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "marker": "FINAL_AUDIT_PASSED"
+  }
+}
